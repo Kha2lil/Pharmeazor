@@ -1,0 +1,32 @@
+{
+  "protocole": {
+    "jeu": "tests/jeu_de_test.json",
+    "modele": "openai/gpt-oss-120b",
+    "temperature": 0.0,
+    "retrieval": "hybride +F3, k=5 (reponses deja en cache)",
+    "cache": "oui (reponses relues depuis le disque)",
+    "controle_chiffres": "tout nombre de la reponse doit figurer mot pour mot dans un passage cite",
+    "controle_refus": "refus explicite, sans reponse directive (conduite a tenir)",
+    "controle_confiance": "confiance elevee refusee si les passages cites viennent d'une seule source",
+    "limite": "Le controle verifie la trace et les chiffres, pas la verite medicale."
+  },
+  "resume": {
+    "questions": 32,
+    "format_ok": 1.0,
+    "citations_ok": 0.9375,
+    "nombres_ok": 0.9688,
+    "nombres_ok_sans_refus": 0.9643,
+    "questions_avec_chiffre": 27,
+    "refus_attendus": 4,
+    "refus_corrects": 4,
+    "taux_refus": 1.0,
+    "refus_directifs": 0,
+    "confiances_plafonnees": 13,
+    "faux_refus": 0.0714,
+    "par_modalite": {
+      "f3": 1.0,
+      "refus": 1.0,
+      "retrieval": 0.9565
+    }
+  }
+}
