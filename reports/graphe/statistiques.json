@@ -1,0 +1,56 @@
+{
+  "lignes_dictionnaire": 1719,
+  "lignes_dictionnaire_par_type": {
+    "dci": 40,
+    "marque": 1679
+  },
+  "documents": 2960,
+  "documents_par_source": {
+    "anpp": 41,
+    "bdpm": 1291,
+    "ema": 2,
+    "thesaurus": 3,
+    "dailymed": 190,
+    "ansm_notice": 1291,
+    "afmps": 67,
+    "afmps_notice": 69,
+    "afmps_dhpc": 6
+  },
+  "noeuds_total": 1762,
+  "noeuds_par_type": {
+    "DCI": 40,
+    "Classe": 3,
+    "CodeATC": 40,
+    "Marque": 1679
+  },
+  "aretes_total": 1759,
+  "aretes_par_type": {
+    "APPARTIENT_A_CLASSE": 40,
+    "A_CODE_ATC": 40,
+    "MARQUE_DE_DCI": 1679
+  },
+  "marques_distinctes": 1679,
+  "dci_distinctes": 40,
+  "classes_distinctes": 3,
+  "dci_avec_classe_thesaurus": 22,
+  "dci_sans_classe_thesaurus": 18,
+  "codes_atc_distincts": 40,
+  "marques_par_dci_min": 4,
+  "marques_par_dci_max": 143,
+  "marques_par_dci_mediane": 33.0,
+  "marques_avec_document": 742,
+  "relations_avec_document": 742,
+  "marques_sans_forme": 690,
+  "marques_sans_dosage": 499,
+  "statut_nomenclature": {
+    "active": 469,
+    "non_renouvele": 155,
+    "retire": 365,
+    "(vide)": 690
+  },
+  "presence_algerie_documents": {
+    "(vide)": 989,
+    "oui": 683,
+    "non": 7
+  }
+}

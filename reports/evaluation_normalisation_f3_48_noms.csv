@@ -1,0 +1,50 @@
+﻿id,saisie,type_saisie,statut_obtenu,dci_attendue,dci_top1,score_top1,nb_candidats,candidats_details,conforme
+1,paracetamol,DCI sans accent,ok,paracétamol,paracétamol,100.0,1,"paracetamol (paracétamol, 100.0%)",Oui
+2,PARACETAMOL,DCI majuscules,ok,paracétamol,paracétamol,100.0,1,"paracetamol (paracétamol, 100.0%)",Oui
+3,paracétamol,DCI exacte,ok,paracétamol,paracétamol,100.0,1,"paracetamol (paracétamol, 100.0%)",Oui
+4,ibuprofene,DCI sans accent,ok,ibuprofène,ibuprofène,100.0,1,"ibuprofene (ibuprofène, 100.0%)",Oui
+5,ibuprofène,DCI exacte,ok,ibuprofène,ibuprofène,100.0,1,"ibuprofene (ibuprofène, 100.0%)",Oui
+6,amoxicilline,DCI exacte,ok,amoxicilline,amoxicilline,100.0,1,"amoxicilline (amoxicilline, 100.0%)",Oui
+7,tramadol,DCI exacte,ok,tramadol,tramadol,100.0,1,"tramadol (tramadol, 100.0%)",Oui
+8,amlodipine,DCI exacte,ok,amlodipine,amlodipine,100.0,1,"amlodipine (amlodipine, 100.0%)",Oui
+9,AMLODIPINE,DCI majuscules,ok,amlodipine,amlodipine,100.0,1,"amlodipine (amlodipine, 100.0%)",Oui
+10,bisoprolol,DCI exacte,ok,bisoprolol,bisoprolol,100.0,1,"bisoprolol (bisoprolol, 100.0%)",Oui
+11,doliprane,Marque courante,ok,paracétamol,paracétamol,100.0,1,"doliprane (paracétamol, 100.0%)",Oui
+12,DOLIPRANE,Marque majuscules,ok,paracétamol,paracétamol,100.0,1,"doliprane (paracétamol, 100.0%)",Oui
+13,efferalgan,Marque courante,ok,paracétamol,paracétamol,100.0,1,"efferalgan (paracétamol, 100.0%)",Oui
+14,dolyc,Marque (DZ),ok,paracétamol,paracétamol,100.0,1,"dolyc (paracétamol, 100.0%)",Oui
+15,doli-bien,Marque avec tiret,ok,paracétamol,paracétamol,100.0,1,"doli-bien (paracétamol, 100.0%)",Oui
+16,rosadol,Marque (DZ),ok,paracétamol,paracétamol,100.0,1,"rosadol (paracétamol, 100.0%)",Oui
+17,paracetal,Marque générique,ok,paracétamol,paracétamol,100.0,1,"paracetal (paracétamol, 100.0%)",Oui
+18,amlodipine almus,Marque + DCI,ok,amlodipine,amlodipine,100.0,1,"amlodipine almus (amlodipine, 100.0%)",Oui
+19,bisoprolol sandoz,Marque + DCI,ok,bisoprolol,bisoprolol,100.0,1,"bisoprolol sandoz (bisoprolol, 100.0%)",Oui
+20,amlodipine 5mg,Variante dosage,ok,amlodipine,amlodipine,95.0,1,"amlodipine (amlodipine, 95.0%)",Oui
+21,bisoprolol 5mg,Variante dosage,ok,bisoprolol,bisoprolol,95.0,1,"bisoprolol (bisoprolol, 95.0%)",Oui
+22,tramadol 50,Variante dosage,ok,tramadol,tramadol,95.0,1,"tramadol (tramadol, 95.0%)",Oui
+23,doliprane gelule,Variante forme,ok,paracétamol,paracétamol,90.0,1,"doliprane (paracétamol, 90.0%)",Oui
+24,amlodipine comprimé,Variante forme,ok,amlodipine,amlodipine,90.0,1,"amlodipine (amlodipine, 90.0%)",Oui
+25,bisoprolol comprimé,Variante forme,ok,bisoprolol,bisoprolol,90.0,1,"bisoprolol (bisoprolol, 90.0%)",Oui
+26,N02BE01,Code ATC majuscule,ok,paracétamol,paracétamol,100.0,1,"paracétamol (paracétamol, 100.0%)",Oui
+27,n02be01,Code ATC minuscule,ok,paracétamol,paracétamol,100.0,1,"paracétamol (paracétamol, 100.0%)",Oui
+28,C08CA01,Code ATC amlodipine,ok,amlodipine,amlodipine,100.0,1,"amlodipine (amlodipine, 100.0%)",Oui
+29,c08ca01,Code ATC minuscule,ok,amlodipine,amlodipine,100.0,1,"amlodipine (amlodipine, 100.0%)",Oui
+30,C07AB07,Code ATC bisoprolol,ok,bisoprolol,bisoprolol,100.0,1,"bisoprolol (bisoprolol, 100.0%)",Oui
+31,c07ab07,Code ATC minuscule,ok,bisoprolol,bisoprolol,100.0,1,"bisoprolol (bisoprolol, 100.0%)",Oui
+32,  Doliprane  ,Espaces superflus,ok,paracétamol,paracétamol,100.0,1,"doliprane (paracétamol, 100.0%)",Oui
+33,  Amlodipine Almus ,Espaces superflus,ok,amlodipine,amlodipine,100.0,1,"amlodipine almus (amlodipine, 100.0%)",Oui
+34,  Bisoprolol Sandoz ,Espaces superflus,ok,bisoprolol,bisoprolol,100.0,1,"bisoprolol sandoz (bisoprolol, 100.0%)",Oui
+35,dolipran,Faute de frappe,ok,paracétamol,paracétamol,94.1,1,"doliprane (paracétamol, 94.1%)",Oui
+36,efferalgane,Faute de frappe,ok,paracétamol,paracétamol,95.2,1,"efferalgan (paracétamol, 95.2%)",Oui
+37,bisoprolo,Faute de frappe,ok,bisoprolol,bisoprolol,94.7,1,"bisoprolol (bisoprolol, 94.7%)",Oui
+38,ibuprofen,Faute de frappe,ok,ibuprofène,ibuprofène,94.7,1,"ibuprofene (ibuprofène, 94.7%)",Oui
+39,tramadole,Faute de frappe,ok,tramadol,tramadol,94.1,1,"tramadol (tramadol, 94.1%)",Oui
+40,paracetamole,Faute de frappe,ok,paracétamol,paracétamol,95.7,1,"paracetamol (paracétamol, 95.7%)",Oui
+41,dolipranne,Faute de frappe,ok,paracétamol,paracétamol,94.7,1,"doliprane (paracétamol, 94.7%)",Oui
+42,amoxiciline,Faute de frappe,ok,amoxicilline,amoxicilline,95.7,1,"amoxicilline (amoxicilline, 95.7%)",Oui
+43,ibuprufene,Faute de frappe,ok,ibuprofène,ibuprofène,90.0,1,"ibuprofene (ibuprofène, 90.0%)",Oui
+44,moliprane,Nom proche / Ambigu,ambigu,paracétamol,paracétamol,88.9,3,"doliprane (paracétamol, 88.9%) | doliprane 2,4% (paracétamol, 80.5%) | doliprane adultes (paracétamol, 80.5%)",Oui
+45,amoxil,Nom proche / Ambigu,ambigu,amoxicilline,amoxicilline,83.3,3,"amoxal (amoxicilline, 83.3%) | amoxicilline (amoxicilline, 81.8%) | amoxicilline + acide clavulanique (amoxicilline + acide clavulanique, 81.8%)",Oui
+46,dolipranol,Nom proche / Ambigu,ambigu,paracétamol,paracétamol,84.2,3,"doliprane (paracétamol, 84.2%) | dolipraneliquiz (paracétamol, 81.0%) | dolipraneorodoz (paracétamol, 81.0%)",Oui
+47,amlodipn,Nom proche / Ambigu,ambigu,amlodipine,amlodipine,88.9,3,"amlodipine (amlodipine, 88.9%) | amlodipine beker (amlodipine, 84.0%) | amlodipine mm (amlodipine, 84.0%)",Oui
+48,xyz_inconnu_999,Inexistant,inconnu,N/A,Aucune,0.0,0,,Oui
+49,zzzz_non_existant,Inexistant,inconnu,N/A,Aucune,0.0,0,,Oui
