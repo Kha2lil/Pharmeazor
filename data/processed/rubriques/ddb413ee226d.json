@@ -1,0 +1,57 @@
+{
+  "doc_id": "ddb413ee226d",
+  "medicament": "amlodipine",
+  "source": "dailymed",
+  "langue": "en",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=886a7f97-60a4-4206-a6c7-5206069ed487",
+  "date_collecte": "2026-11-16",
+  "date_extraction": "2026-11-27",
+  "chemin_texte": "data/processed/textes/ddb413ee226d.txt",
+  "rubriques": {
+    "indications": {
+      "trouve": true,
+      "raison": "",
+      "titre": "1 INDICATIONS AND USAGE",
+      "methode": "numero+titre",
+      "debut": 4037,
+      "fin": 7376,
+      "passage": "1 INDICATIONS AND USAGE\n1.1 Hypertension\nSdamlo is indicated for the treatment of hypertension, to lower blood pressure in adults\nand pediatric patients 6 years of age and older. Lowering blood pressure reduces the\nrisk of fatal and nonfatal cardiovascular events, primarily strokes and myocardial\ninfarctions. These benefits have been seen in controlled trials of antihypertensive drugs\nfrom a wide variety of pharmacologic classes including amlodipine.\nControl of high blood pressure should be part of comprehensive cardiovascular risk\nmanagement, including, as appropriate, lipid control, diabetes management,\nantithrombotic therapy, smoking cessation, exercise, and limited sodium intake. Many\npatients will require more than one drug to achieve blood pressure goals. For specific\nadvice on goals and management, see published guidelines, such as those of the\nNational High Blood Pressure Education Program’s Joint National Committee on\nPrevention, Detection, Evaluation, and Treatment of High Blood Pressure (JNC).\nNumerous antihypertensive drugs, from a variety of pharmacologic classes and with\ndifferent mechanisms of action, have been shown in randomized controlled trials to\nreduce cardiovascular morbidity and mortality, and it can be concluded that it is blood\npressure reduction, and not some other pharmacologic property of the drugs, that is\nlargely responsible for those benefits. The largest and most consistent cardiovascular\noutcome benefit has been a reduction in the risk of stroke, but reductions in myocardial\ninfarction and cardiovascular mortality also have been seen regularly.\nElevated systolic or diastolic pressure causes increased cardiovascular risk, and the\nabsolute risk increase per mmHg is greater at higher blood pressures, so that even\nmodest reductions of severe hypertension can provide substantial benefit. Relative risk\nreduction from blood pressure reduction is similar across populations with varying\nabsolute risk, so the absolute benefit is greater in patients who are at higher risk\nindependent of their hypertension (for example, patients with diabetes or\nhyperlipidemia), and such patients would be expected to benefit from more aggressive\ntreatment to a lower blood pressure goal.\nSome antihypertensive drugs have smaller blood pressure effects (as monotherapy) in\nblack patients, and many antihypertensive drugs have additional approved indications\nand effects (e.g., on angina, heart failure, or diabetic kidney disease). These\nconsiderations may guide selection of therapy.\nSdamlo may be used alone or in combination with other antihypertensive agents.\n1.2 Coronary Artery Disease (CAD)\nChronic Stable Angina \nSdamlo is indicated for the symptomatic treatment of chronic stable angina in adults.\nSdamlo may be used alone or in combination with other antianginal agents.\nVasospastic-Angina (Prinzmetal's or Variant Angina) \nSdamlo is indicated for the treatment of confirmed or suspected vasospastic angina in\nadults. Sdamlo may be used as monotherapy or in combination with other antianginal\n\nagents.\nAngiographically Documented CAD \nIn adult patients with recently documented CAD by angiography and without heart\nfailure or an ejection fraction <40%, Sdamlo is indicated to reduce the risk of\nhospitalization for angina and to reduce the risk of a coronary revascularization\nprocedure."
+    },
+    "contre_indications": {
+      "trouve": true,
+      "raison": "",
+      "titre": "4 CONTRAINDICATIONS",
+      "methode": "numero+titre",
+      "debut": 9717,
+      "fin": 9813,
+      "passage": "4 CONTRAINDICATIONS\nSdamlo is contraindicated in patients with known sensitivity to amlodipine."
+    },
+    "posologie": {
+      "trouve": true,
+      "raison": "",
+      "titre": "2 DOSAGE AND ADMINISTRATION",
+      "methode": "numero+titre",
+      "debut": 7376,
+      "fin": 9717,
+      "passage": "2 DOSAGE AND ADMINISTRATION\n2.1 Recommended Dosage in Adults\nHypertension\nThe usual initial antihypertensive oral dose of Sdamlo is 5 mg orally once daily, and the\nmaximum dose is 10 mg orally once daily.\nSmall, fragile, or elderly patients, or patients with hepatic insufficiency may be started on\n2.5 mg orally once daily and this dose may be used when adding Sdamlo to other\nantihypertensive therapy.\nAdjust dosage according to blood pressure goals. In general, wait 7 to 14 days between\ntitration steps. Titrate more rapidly, however, if clinically warranted, provided the patient\nis assessed frequently.\nAngina\nThe recommended dose for chronic stable or vasospastic angina is 5 mg to 10 mg orally\nonce daily, with the lower dose suggested in the elderly and in patients with hepatic\ninsufficiency. Most patients will require 10 mg orally once daily for adequate effect.\nCoronary Artery Disease\nThe recommended dose range for patients with coronary artery disease is 5 mg to 10\nmg once daily. In clinical studies, the majority of patients required 10 mg orally once daily\n[see Clinical Studies (14.4)] .\n2.2 Recommended Dosage in Pediatric Patients for Hypertension\nThe recommended antihypertensive dose in pediatric patients ages 6 to 17 years is 2.5\nmg to 5 mg orally once daily. Doses in excess of 5 mg orally once daily have not been\nstudied in pediatric patients [see Clinical Pharmacology (12.4), Clinical Studies (14.1)] .\n2.3 Preparation and Administration of Sdamlo for Oral Solution\n• Remove the cap and peel off the seal.\n• Use one tablespoon to measure 15 mL of room temperature water. Add the 15 ml\nwater to the container.\n• Wait for 60 seconds to allow the content to fully dissolve. Shaking the container is not\nrequired.\n• Consume the entire content of the container immediately or within 60 minutes.\n• Rinse the container with similar amount of water 1 to 2 times and consume the rinses.\n\n3 DOSAGE FORMS AND STRENGTHS\nSdamlo for Oral Solution 2.5 mg: each unit-dose bottle contains 2.5 mg of amlodipine as\na white to off-white dry powder or powder cake.\nSdamlo for Oral Solution 5 mg: each unit-dose bottle contains 5 mg of amlodipine as a\nwhite to off-white dry powder or powder cake.\nSdamlo for Oral Solution 10 mg: each unit-dose bottle contains 10 mg of amlodipine as a\nwhite to off-white dry powder or powder cake."
+    },
+    "interactions": {
+      "trouve": true,
+      "raison": "",
+      "titre": "7 DRUG INTERACTIONS",
+      "methode": "numero+titre",
+      "debut": 13129,
+      "fin": 14401,
+      "passage": "7 DRUG INTERACTIONS\n7.1 Impact of Other Drugs on Amlodipine\nCYP3A Inhibitors \nCo-administration with CYP3A inhibitors (moderate and strong) results in increased\nsystemic exposure to amlodipine and may require dose reduction. Monitor for symptoms\nof hypotension and edema when amlodipine is co-administered with CYP3A inhibitors to\ndetermine the need for dose adjustment [see Clinical Pharmacology (12.3)] .\nCYP3A Inducers \nNo information is available on the quantitative effects of CYP3A inducers on amlodipine.\nBlood pressure should be closely monitored when amlodipine is co-administered with\nCYP3A inducers.\nSildenafil\nMonitor for hypotension when sildenafil is co-administered with amlodipine [see Clinical\nPharmacology(12.2)].\n7.2 Impact of Amlodipine on Other Drugs\nSimvastatin \nCo-administration of simvastatin with amlodipine increases the systemic exposure of\nsimvastatin. Limit the dose of simvastatin in patients on amlodipine to 20 mg daily [see\nClinical Pharmacology (12.3)] .\nImmunosuppressants \nAmlodipine may increase the systemic exposure of cyclosporine or tacrolimus when co-\nadministered. Frequent monitoring of trough blood levels of cyclosporine and tacrolimus\nis recommended and adjust the dose when appropriate [see Clinical Pharmacology\n(12.3)] ."
+    },
+    "effets_indesirables": {
+      "trouve": true,
+      "raison": "",
+      "titre": "6 ADVERSE REACTIONS",
+      "methode": "numero+titre",
+      "debut": 10525,
+      "fin": 13129,
+      "passage": "6 ADVERSE REACTIONS\n6.1 Clinical Trials Experience\nBecause clinical trials are conducted under widely varying conditions, adverse reaction\nrates observed in the clinical trials of a drug cannot be directly compared to rates in the\nclinical trials of another drug and may not reflect the rates observed in practice.\nAmlodipine has been evaluated for safety in more than 11,000 patients in U.S. and\nforeign clinical trials. In general, treatment with amlodipine was well-tolerated at doses up\nto 10 mg daily. Most adverse reactions reported during therapy with amlodipine were of\nmild or moderate severity. In controlled clinical trials directly comparing amlodipine\n(N=1730) at doses up to 10 mg to placebo (N=1250), discontinuation of amlodipine\nbecause of adverse reactions was required in only about 1.5% of patients and was not\nsignificantly different from placebo (about 1%). The most commonly reported side\neffects more frequent than placebo are reflected in the table below. The incidence (%) of\n1/2\n\nside effects that occurred in a dose related manner are as follows:\n Amlodipine\nPlacebo\n2.5 mg \nN=275\n5 mg \nN=296\n10 mg \nN=268\nN=520\nEdema\n1.8\n3.0\n10.8\n0.6\nDizziness\n1.1\n3.4\n3.4\n1.5\nFlushing\n0.7\n1.4\n2.6\n0.0\nPalpitation\n0.7\n1.4\n4.5\n0.6\nOther adverse reactions that were not clearly dose related but were reported with an\nincidence greater than 1.0% in placebo-controlled clinical trials include the following:\nAmlodipine (%) \n(N=1730)\nPlacebo (%) \n(N=1250)\nFatigue\n4.5\n2.8\nNausea\n2.9\n1.9\nAbdominal Pain\n1.6\n0.3\nSomnolence\n1.4\n0.6\nFor several adverse reactions, there was a greater incidence in women than men\nassociated with amlodipine treatment as show in the following table:\n Amlodipine\nPlacebo\nMale=% \n(N=1218)\nFemale=% \n(N=512)\nMale=% \n(N=914)\nFemale=% \n(N=336)\nEdema\n5.6\n14.6\n1.4\n5.1\nFlushing\n1.5\n4.5\n0.3\n0.9\nPalpitations\n1.4\n3.3\n0.9\n0.9\nSomnolence\n1.3\n1.6\n0.8\n0.3\nThe safety of amlodipine at doses of 2.5 mg and 5 mg once daily was evaluated in a\nrandomized placebo-controlled trial in 268 pediatric patients aged 6 to 17 years with\nhypertension [see Clinical Studies (14.1)]. Adverse reactions were similar to those in\nadults.\n6.2 Postmarketing Experience\nThe following adverse reactions have been identified during post-approval use of\namlodipine. Because these reactions are reported voluntarily from a population of\nuncertain size, it is not always possible to reliably estimate their frequency or establish a\ncausal relationship to drug exposure.\n\nGeneral: gynecomastia\nHepatic: jaundice and hepatic enzyme elevations, some require hospitalization.\nNeurologic: extrapyramidal disorder."
+    }
+  }
+}

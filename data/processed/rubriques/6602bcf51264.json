@@ -1,0 +1,57 @@
+{
+  "doc_id": "6602bcf51264",
+  "medicament": "méloxicam",
+  "source": "dailymed",
+  "langue": "en",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=ee8df8fa-d08a-8c8b-f048-813e5022a101",
+  "date_collecte": "2026-11-16",
+  "date_extraction": "2026-11-27",
+  "chemin_texte": "data/processed/textes/6602bcf51264.txt",
+  "rubriques": {
+    "indications": {
+      "trouve": true,
+      "raison": "",
+      "titre": "1 INDICATIONS AND USAGE",
+      "methode": "numero+titre",
+      "debut": 8617,
+      "fin": 9247,
+      "passage": "1 INDICATIONS AND USAGE\n1.1 Osteoarthritis (OA)\nMeloxicam tablets, USP is indicated for relief of the signs and symptoms of osteoarthritis\n[ see Clinical Studies ( 14.1) ].\n1.2 Rheumatoid Arthritis (RA)\nMeloxicam tablets, USP is indicated for relief of the signs and symptoms of rheumatoid\narthritis [ see Clinical Studies ( 14.1) ].\n1.3 Juvenile Rheumatoid Arthritis (JRA) Pauciarticular and Polyarticular Course\nMeloxicam tablets, USP is indicated for relief of the signs and symptoms of pauciarticular\nor polyarticular course Juvenile Rheumatoid Arthritis in patients 2 years of age and\nolder [ see Clinical Studies ( 14.2) ]."
+    },
+    "contre_indications": {
+      "trouve": true,
+      "raison": "",
+      "titre": "4 CONTRAINDICATIONS",
+      "methode": "numero+titre",
+      "debut": 11997,
+      "fin": 12593,
+      "passage": "4 CONTRAINDICATIONS\nMeloxicam is contraindicated in the following patients: \n• Known hypersensitivity (e.g., anaphylactic reactions and serious skin reactions) to\nmeloxicam or any components of the drug product [see Warnings and Precautions (5.7,\n5.9)] \n• History of asthma, urticaria, or other allergic-type reactions after taking aspirin or\nother NSAIDs. Severe, sometimes fatal, anaphylactic reactions to NSAIDs have been\nreported in such patients [ see Warnings and Precautions (5.7, 5.8)] \n• In the setting of coronary artery bypass graft (CABG) surgery [see Warnings and\nPrecautions (5.1)]"
+    },
+    "posologie": {
+      "trouve": true,
+      "raison": "",
+      "titre": "2 DOSAGE AND ADMINISTRATION",
+      "methode": "numero+titre",
+      "debut": 9247,
+      "fin": 11997,
+      "passage": "2 DOSAGE AND ADMINISTRATION\n2.1 General Instructions\n\nCarefully consider the potential benefits and risks of meloxicam and other treatment\noptions before deciding to use meloxicam. Use the lowest effective dose for the\nshortest duration consistent with individual patient treatment goals [ see Warnings and\nPrecautions ( 5.4) ].\nAfter observing the response to initial therapy with meloxicam, adjust the dose to suit an\nindividual patient's needs.\nIn adults, the maximum recommended daily oral dose of meloxicam is 15 mg regardless\nof formulation. In patients with hemodialysis, a maximum daily dosage of 7.5 mg is\nrecommended [ see Warnings and Precautions ( 5.6), Use in Specific Populations ( 8.7),\nand Clinical Pharmacology ( 12.3) ].\nMeloxicam may be taken without regard to timing of meals.\n2.2 Osteoarthritis\nFor the relief of the signs and symptoms of osteoarthritis the recommended starting\nand maintenance oral dose of meloxicam is 7.5 mg once daily. Some patients may\nreceive additional benefit by increasing the dose to 15 mg once daily.\n2.3 Rheumatoid Arthritis\nFor the relief of the signs and symptoms of rheumatoid arthritis, the recommended\nstarting and maintenance oral dose of meloxicam is 7.5 mg once daily. Some patients\nmay receive additional benefit by increasing the dose to 15 mg once daily.\n2.4 Juvenile Rheumatoid Arthritis (JRA) Pauciarticular and Polyarticular Course\nFor the treatment of juvenile rheumatoid arthritis, the recommended oral dose of\nMeloxicam Tablets, USP is 7.5 mg once daily in children who weigh ≥60 kg. There was no\nadditional benefit demonstrated by increasing the dose above 7.5 mg in clinical trials.\nMeloxicam Tablets, USP should not be used in children who weigh <60 kg.\n2.5 Renal Impairment\nThe use of Meloxicam Tablets, USP in subjects with severe renal impairment is not\nrecommended. In patients on hemodialysis, the maximum dosage of Meloxicam Tablets,\nUSP is 7.5 mg per day [ see Clinical Pharmacology (12.3)].\n2.6 Non-Interchangeability with Other Formulations of Meloxicam\nMeloxicam Tablets, USP have not shown equivalent systemic exposure to other\napproved formulations of oral meloxicam. Therefore, Meloxicam Tablets, USP are not\ninterchangeable with other formulations of oral meloxicam product even if the total\nmilligram strength is the same. Do not substitute similar dose strengths of Meloxicam\nTablets, USP with other formulations of oral meloxicam product.\n3 DOSAGE FORMS AND STRENGTHS\nTablets:\n7.5 mg: pastel yellow, round, biconvex, uncoated tablet containing meloxicam 7.5\nmg. The 7.5 mg tablet is impressed with “5” mark on one side.\n\n15 mg: pastel yellow, round, biconvex, uncoated tablet containing meloxicam 15 mg.\nThe 15 mg tablet is impressed with “100” mark on one side."
+    },
+    "interactions": {
+      "trouve": true,
+      "raison": "",
+      "titre": "7 DRUG INTERACTIONS",
+      "methode": "numero+titre",
+      "debut": 33022,
+      "fin": 33043,
+      "passage": "7 DRUG INTERACTIONS"
+    },
+    "effets_indesirables": {
+      "trouve": true,
+      "raison": "",
+      "titre": "6 ADVERSE REACTIONS",
+      "methode": "numero+titre",
+      "debut": 27841,
+      "fin": 33022,
+      "passage": "6 ADVERSE REACTIONS\nThe following adverse reactions are discussed in greater detail in other sections of the\nlabeling: \n• Cardiovascular thrombotic events [ see Boxed Warning and Warnings and Precautions\n( 5.1)] \n• GI bleeding, ulceration, and perforation [ see Boxed Warning and Warnings and\nPrecautions ( 5.2) ] \n• Hepatotoxicity [see Warnings and Precautions ( 5.3)] \n• Hypertension [see Warnings and Precautions ( 5.4)] \n• Heart failure and edema [see Warnings and Precautions ( 5.5)] \n• Renal Toxicity and Hyperkalemia [see Warnings and Precautions ( 5.6)] \n• Anaphylactic reactions [ see Warnings and Precautions ( 5.7)] \n• Serious skin reactions [see Warnings and Precautions ( 5.9)] \n• Drug Reaction with Eosinophilia and Systemic Symptoms (DRESS) [see Warnings and\nPrecautions (5.10)] \n• Fetal Toxicity [see Warnings and Precautions (5.11)] \n• Hematologic Toxicity [see Warnings and Precautions (5.12)]\n6.1 Clinical Trials Experience\nBecause clinical trials are conducted under widely varying conditions, adverse reaction\nrates observed in the clinical trials of a drug cannot be directly compared to rates in the\nclinical trials of another drug and may not reflect the rates observed in practice.\nAdults \nOsteoarthritis and Rheumatoid Arthritis \nThe meloxicam Phase 2/3 clinical trial database includes 10,122 OA patients and 1012 RA\npatients treated with meloxicam 7.5 mg/day, 3505 OA patients and 1351 RA patients\ntreated with meloxicam 15 mg/day. Meloxicam at these doses was administered to 661\npatients for at least 6 months and to 312 patients for at least one year. Approximately\n10,500 of these patients were treated in ten placebo- and/or active-controlled\nosteoarthritis trials and 2363 of these patients were treated in ten placeboand/or active-\ncontrolled rheumatoid arthritis trials. Gastrointestinal (GI) adverse events were the most\nfrequently reported adverse events in all treatment groups across meloxicam trials.\nA 12-week multicenter, double-blind, randomized trial was conducted in patients with\nosteoarthritis of the knee or hip to compare the efficacy and safety of meloxicam with\nplacebo and with an active control. Two 12-week multicenter, double-blind, randomized\ntrials were conducted in patients with rheumatoid arthritis to compare the efficacy and\nsafety of meloxicam with placebo.\nTable 1a depicts adverse events that occurred in ≥2% of the meloxicam treatment\ngroups in a 12-week placebo- and active-controlled osteoarthritis trial.\nTable 1b depicts adverse events that occurred in ≥2% of the meloxicam treatment\ngroups in two 12-week placebo- controlled rheumatoid arthritis trials.\n\nHigher doses of meloxicam (22.5 mg and greater) have been associated with an\nincreased risk of serious GI events; therefore the daily dose of meloxicam should not\nexceed 15 mg.\nPediatrics\nPauciarticular and Polyarticular Course Juvenile Rheumatoid Arthritis (JRA) \nThree hundred and eighty-seven patients with pauciarticular and polyarticular course JRA\nwere exposed to meloxicam with doses ranging from 0.125 to 0.375 mg/kg per day in\nthree clinical trials. These studies consisted of two 12-week multicenter, double-blind,\nrandomized trials (one with a 12-week open-label extension and one with a 40-week\nextension) and one 1-year open-label PK study. The adverse events observed in these\npediatric studies with meloxicam were similar in nature to the adult clinical trial\n\nexperience, although there were differences in frequency. In particular, the following\nmost common adverse events, abdominal pain, vomiting, diarrhea, headache, and\npyrexia, were more common in the pediatric than in the adult trials. Rash was reported\nin seven (<2%) patients receiving meloxicam. No unexpected adverse events were\nidentified during the course of the trials. The adverse events did not demonstrate an age\nor gender-specific subgroup effect.\nThe following is a list of adverse drug reactions occurring in < 2% of patients receiving\nmeloxicam in clinical trials involving approximately 16,200 patients.\n6.2 Post Marketing Experience\nThe following adverse reactions have been identified during post approval use of\nmeloxicam. Because these reactions are reported voluntarily from a population of\nuncertain size, it is not always possible to reliably estimate their frequency or establish a\ncausal relationship to drug exposure. Decisions about whether to include an adverse\nevent from spontaneous reports in labeling are typically based on one or more of the\nfollowing factors: (1) seriousness of the event, (2) number of reports, or (3) strength of\ncausal relationship to the drug. Adverse reactions reported in worldwide post marketing\nexperience or the literature include: acute urinary retention; \nagranulocytosis; alterations in mood (such as mood elevation); anaphylactoid reactions\nincluding shock; erythema multiforme; exfoliative dermatitis; interstitial nephritis;\njaundice; liver failure; Stevens-Johnson syndrome; fixed drug eruption (FDE); toxic\nepidermal necrolysis, and infertility female.\nTo report SUSPECTED ADVERSE REACTIONS, contact AvKARE at 1-855-361-3993; email\ndrugsafety@avkare.com ; or FDA at 1-800-FDA-1088 or http://www.fda.gov/medwatch."
+    }
+  }
+}

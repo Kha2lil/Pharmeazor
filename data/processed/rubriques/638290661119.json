@@ -1,0 +1,57 @@
+{
+  "doc_id": "638290661119",
+  "medicament": "céfixime",
+  "source": "dailymed",
+  "langue": "en",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=9cdb156f-7a99-413e-b49a-ffafaf9e93fe",
+  "date_collecte": "2026-11-16",
+  "date_extraction": "2026-11-27",
+  "chemin_texte": "data/processed/textes/638290661119.txt",
+  "rubriques": {
+    "indications": {
+      "trouve": true,
+      "raison": "",
+      "titre": "1 INDICATIONS AND USAGE",
+      "methode": "numero+titre",
+      "debut": 4146,
+      "fin": 6298,
+      "passage": "1 INDICATIONS AND USAGE\n1.1 Uncomplicated Urinary Tract Infections\nCefixime capsules are indicated in the treatment of adults and pediatric patients six\nSections or subsections omitted from the full prescribing information are not listed.\n\nmonths of age or older with uncomplicated urinary tract infections caused by\nsusceptible isolates of Escherichia coli and Proteus mirabilis.\n1.3 Pharyngitis and Tonsillitis\nCefixime capsules are indicated in the treatment of adults and pediatric patients six\nmonths of age or older with pharyngitis and tonsillitis caused by susceptible isolates of\nStreptococcus pyogenes. (Note: Penicillin is the usual drug of choice in the treatment of\nStreptococcus pyogenes infections. Cefixime capsules are generally effective in the\neradication of Streptococcus pyogenes from the nasopharynx; however, data\nestablishing the efficacy of cefixime capsules in the subsequent prevention of rheumatic\nfever is not available.)\n1.4 Acute Exacerbations of Chronic Bronchitis\nCefixime capsules are indicated in the treatment of adults and pediatric patients six\nmonths of age or older with acute exacerbations of chronic bronchitis caused by\nsusceptible isolates of Streptococcus pneumoniae and Haemophilus influenzae.\n1.5 Uncomplicated Gonorrhea (cervical/urethral)\nCefixime capsules are indicated in the treatment of adults and pediatric patients six\nmonths of age or older with uncomplicated gonorrhea (cervical/urethral) caused by\nsusceptible isolates of Neisseria gonorrhoeae (penicillinase-and non-penicillinase-\nproducing isolates).\n1.6 Usage to Reduce Development of Drug-Resistant Bacteria\nTo reduce the development of drug resistant bacteria and maintain the effectiveness of\ncefixime capsules and other antibacterial drugs, cefixime capsules should be used only\nto treat infections that are proven or strongly suspected to be caused by susceptible\nbacteria. When culture and susceptibility information are available, they should be\nconsidered in selecting or modifying antimicrobial therapy. In the absence of such data,\nlocal epidemiology and susceptibility patterns may contribute to the empiric selection of\ntherapy."
+    },
+    "contre_indications": {
+      "trouve": true,
+      "raison": "",
+      "titre": "4 CONTRAINDICATIONS",
+      "methode": "numero+titre",
+      "debut": 8155,
+      "fin": 8281,
+      "passage": "4 CONTRAINDICATIONS\nCefixime capsules are contraindicated in patients with known allergy to cefixime or other\ncephalosporins."
+    },
+    "posologie": {
+      "trouve": true,
+      "raison": "",
+      "titre": "2 DOSAGE AND ADMINISTRATION",
+      "methode": "numero+titre",
+      "debut": 6298,
+      "fin": 8155,
+      "passage": "2 DOSAGE AND ADMINISTRATION\n2.1 Adults\nThe recommended dose of cefixime capsule is 400 mg daily. This may be given as a 400\nmg capsule daily. For the treatment of uncomplicated cervical/urethral gonococcal\ninfections, a single oral dose of 400 mg is recommended. The capsule may be\nadministered without regard to food.\nIn the treatment of infections due to Streptococcus pyogenes, a therapeutic dosage of\ncefixime should be administered for at least 10 days.\n2.2 Pediatric Patients (weighing more than 45 kg or older than 12 years)\nPediatric patients weighing more than 45 kg or older than 12 years should be treated\nwith the recommended adult dose. Clinical trials of otitis media were conducted with the\nchewable tablets or suspension, and the chewable tablets or suspension results in\nhigher peak blood levels than the tablet when administered at the same dose. Therefore,\nthe Suprax tablet or cefixime capsule should not be substituted for the Suprax chewable\ntablets or Suprax for oral suspension in the treatment of otitis media [see CLINICAL\nPHARMACOLOGY (12.3)].\n\nIn the treatment of infections due to Streptococcus pyogenes, a therapeutic dosage of\ncefixime should be administered for at least 10 days.\n2.3 Renal Impairment\nCefixime may be administered in the presence of impaired renal function. Normal dose\nand schedule may be employed in patients with creatinine clearances of 60 mL/min or\ngreater. Neither hemodialysis nor peritoneal dialysis removes significant amounts of\ndrug from the body.\n3 DOSAGE FORMS AND STRENGTHS\nCefixime capsules are available for oral administration in the following dosage strength:\nCapsules provide 400 mg of cefixime USP as trihydrate. These are size “0” capsules\nwith pink opaque cap imprinted with “CMI” and pink opaque body imprinted with\n“400” in black ink. Capsules contain white to yellowish white powder."
+    },
+    "interactions": {
+      "trouve": true,
+      "raison": "",
+      "titre": "7 DRUG INTERACTIONS",
+      "methode": "numero+titre",
+      "debut": 13929,
+      "fin": 14977,
+      "passage": "7 DRUG INTERACTIONS\n7.1 Carbamazepine\nElevated carbamazepine levels have been reported in postmarketing experience when\ncefixime is administered concomitantly. Drug monitoring may be of assistance in\ndetecting alterations in carbamazepine plasma concentrations.\n7.2 Warfarin and Anticoagulants\nIncreased prothrombin time, with or without clinical bleeding, has been reported when\ncefixime is administered concomitantly.\n7.3 Drug/Laboratory Test Interactions\nA false-positive reaction for ketones in the urine may occur with tests using\nnitroprusside but not with those using nitroferricyanide.\nThe administration of cefixime may result in a false-positive reaction for glucose in the\n\nurine when using glucose tests based on the Benedict’s solution or Fehling’s solution. It\nis recommended that glucose tests based on enzymatic glucose oxidase reactions be\nused. A false-positive direct Coombs test has been reported during treatment with other\ncephalosporins; therefore, it should be recognized that a positive Coombs test may be\ndue to the drug."
+    },
+    "effets_indesirables": {
+      "trouve": true,
+      "raison": "",
+      "titre": "6 ADVERSE REACTIONS",
+      "methode": "numero+titre",
+      "debut": 11166,
+      "fin": 13929,
+      "passage": "6 ADVERSE REACTIONS\n6.1 Clinical Trials Experience\nBecause clinical trials are conducted under widely varying conditions, adverse reaction\nrates observed in the clinical trials of a drug cannot be directly compared to rates in the\nclinical trials of another drug and may not reflect the rates observed in practice.\nThe most commonly seen adverse reactions in U.S. trials of the Suprax tablet\nformulation were gastrointestinal events, which were reported in 30% of adult patients\non either the twice daily or the once daily regimen. Five percent (5%) of patients in the\nU.S. clinical trials discontinued therapy because of drug-related adverse reactions.\nIndividual adverse reactions included diarrhea 16%, loose or frequent stools 6%,\nabdominal pain 3%, nausea 7%, dyspepsia 3%, and flatulence 4%. The incidence of\ngastrointestinal adverse reactions, including diarrhea and loose stools, in pediatric\npatients receiving the suspension was comparable to the incidence seen in adult patients\nreceiving tablets.\n6.2 Post-marketing Experience\nThe following adverse reactions have been reported following the post-approval use of\ncefixime. Incidence rates were less than 1 in 50 (less than 2%).\nGastrointestinal\nSeveral cases of documented pseudomembranous colitis were identified in clinical trials.\nThe onset of pseudomembranous colitis symptoms may occur during or after therapy.\nHypersensitivity Reactions\nAnaphylactic/anaphylactoid reactions (including shock and fatalities), skin rashes,\nurticaria, drug fever, pruritus, angioedema, and facial edema. Erythema multiforme,\nStevens-Johnson syndrome, and serum sickness-like reactions have been reported.\n\nHepatic\nTransient elevations in SGPT, SGOT, alkaline phosphatase, hepatitis, jaundice.\nRenal\nTransient elevations in BUN or creatinine, acute renal failure.\nCentral Nervous System\nHeadaches, dizziness, seizures.\nHemic and Lymphatic System\nTransient thrombocytopenia, leukopenia, neutropenia, prolongation in prothrombin time,\nelevated LDH, pancytopenia, agranulocytosis, and eosinophilia.\nAbnormal Laboratory Tests\nHyperbilirubinemia.\nOther Adverse Reactions\nGenital pruritus, vaginitis, candidiasis, toxic epidermal necrolysis.\nAdverse Reactions Reported for Cephalosporin-class Drugs\nAllergic reactions, superinfection, renal dysfunction, toxic nephropathy, hepatic\ndysfunction including cholestasis, aplastic anemia, hemolytic anemia, hemorrhage, and\ncolitis.\nSeveral cephalosporins have been implicated in triggering seizures, particularly in\npatients with renal impairment when the dosage was not reduced [see Dosage and\nAdministration (2) and Overdosage (10)]. If seizures associated with drug therapy\noccur, the drug should be discontinued. Anticonvulsant therapy can be given if clinically\nindicated."
+    }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "doc_id": "a0bdc7718430",
+  "medicament": "doxycycline",
+  "source": "dailymed",
+  "langue": "en",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=7fb99e0c-10f6-2924-7940-84e52e7e2a36",
+  "date_collecte": "2026-11-16",
+  "date_extraction": "2026-11-27",
+  "chemin_texte": "data/processed/textes/a0bdc7718430.txt",
+  "rubriques": {
+    "indications": {
+      "trouve": true,
+      "raison": "",
+      "titre": "1 INDICATIONS AND USAGE",
+      "methode": "numero+titre",
+      "debut": 5051,
+      "fin": 5943,
+      "passage": "1 INDICATIONS AND USAGE\n1.1 Indication\nDoxycycline capsules are indicated for the treatment of only inflammatory lesions\n(papules and pustules) of rosacea in adult patients. No meaningful effect was\ndemonstrated for generalized erythema (redness) of rosacea.\n1.2 Limitations of Use\nThis formulation of doxycycline has not been evaluated in the treatment or prevention of\ninfections. Do not use doxycycline capsules for treating bacterial infections, providing\nantibacterial prophylaxis, or reducing the numbers or eliminating microorganisms\nassociated with any bacterial disease.\nTo reduce the development of drug-resistant bacteria as well as to maintain the\neffectiveness of other antibacterial drugs, doxycycline capsules should be used only as\nindicated.\nDoxycycline capsules have not been evaluated for the treatment of the erythematous,\ntelangiectatic, or ocular components of rosacea."
+    },
+    "contre_indications": {
+      "trouve": true,
+      "raison": "",
+      "titre": "4 CONTRAINDICATIONS",
+      "methode": "numero+titre",
+      "debut": 6935,
+      "fin": 7070,
+      "passage": "4 CONTRAINDICATIONS\nThis drug is contraindicated in persons who have shown hypersensitivity to doxycycline\nor any other tetracyclines."
+    },
+    "posologie": {
+      "trouve": true,
+      "raison": "",
+      "titre": "2 DOSAGE AND ADMINISTRATION",
+      "methode": "numero+titre",
+      "debut": 5943,
+      "fin": 6935,
+      "passage": "2 DOSAGE AND ADMINISTRATION\n2.1 General Dosing Information\nTake one doxycycline capsule (40 mg) once daily in the morning on an empty stomach,\npreferably at least one hour prior to or two hours after meals. Administration of\nadequate amounts of fluid along with the capsules is recommended to wash down the\ncapsule to reduce the risk of esophageal irritation and ulceration [see Adverse Reactions\n(6)].\n2.2 Important Considerations for Dosing Regimen\nThe dosage of doxycycline capsule differs from that of doxycycline used to treat\ninfections. Exceeding the recommended dosage may result in an increased incidence of\nside effects including the development of resistant organisms.\nSections or subsections omitted from the full prescribing information are not listed.\n\n3 DOSAGE FORMS AND STRENGTHS\n40 mg hard gelatin capsule with beige opaque body and beige opaque cap, imprinted\n“APO D40” in black ink. Filled with mixture of white to off-white and pale yellow, round\nshape, biconvex tablets."
+    },
+    "interactions": {
+      "trouve": true,
+      "raison": "",
+      "titre": "7 DRUG INTERACTIONS",
+      "methode": "numero+titre",
+      "debut": 16771,
+      "fin": 18185,
+      "passage": "7 DRUG INTERACTIONS\n7.1 Anticoagulants\nBecause tetracyclines have been shown to depress plasma prothrombin activity,\npatients who are on anticoagulant therapy may require downward adjustment of their\nanticoagulant dosage.\n7.2 Penicillin\nSince bacteriostatic drugs may interfere with the bactericidal action of penicillin, it is\nadvisable to avoid giving tetracycline-class drugs in conjunction with penicillin.\n7.3 Methoxyflurane\nThe concurrent use of tetracycline and methoxyflurane has been reported to result in\nfatal renal toxicity.\n7.4 Antacids and Iron Preparations\nAbsorption of tetracyclines is impaired by bismuth subsalicylate, proton pump inhibitors,\nantacids containing aluminum, calcium or magnesium and iron-containing preparations.\n7.5 Oral Retinoids\nThere have been reports of pseudotumor cerebri (benign intracranial hypertension)\nassociated with the concomitant use of isotretinoin and tetracyclines. Since both oral\nretinoids, including isotretinoin and acitretin, and the tetracyclines, primarily minocycline,\ncan cause increased intracranial pressure, the concurrent use of an oral retinoid and a\ntetracycline should be avoided.\n7.6 Barbiturates and Anti-epileptics\nBarbiturates, carbamazepine, and phenytoin decrease the half-life of doxycycline.\n7.7 Drug/Laboratory Test Interactions\nFalse elevations of urinary catecholamine levels may occur due to interference with the\nfluorescence test."
+    },
+    "effets_indesirables": {
+      "trouve": true,
+      "raison": "",
+      "titre": "6 ADVERSE REACTIONS",
+      "methode": "numero+titre",
+      "debut": 13550,
+      "fin": 16771,
+      "passage": "6 ADVERSE REACTIONS\n6.1 Clinical Trials Experience\nBecause clinical trials are conducted under widely varying conditions, adverse reaction\nrates observed in the clinical trials of a drug cannot be directly compared to rates in the\nclinical trials of another drug and may not reflect the rates observed in practice.\nAdverse Reactions in Clinical Trials of Doxycycline Capsules: In controlled clinical\ntrials of adult subjects with mild to moderate rosacea, 537 subjects received doxycycline\ncapsules or placebo over a 16-week period. The following table summarizes selected\nadverse reactions that occurred in the clinical trials at a rate of ≥ 1% for the active arm:\nTable 1. Incidence (%) of Selected Adverse Reactions in Clinical\nTrials of Doxycycline Capsules (n=269) vs. Placebo (n=268)\n \nDoxycycline capsules\nPlacebo\nNasopharyngitis\n13 (5)\n9 (3)\nPharyngolaryngeal Pain\n3 (1)\n2 (1)\nSinusitis\n7 (3)\n2 (1)\nNasal Congestion\n4 (2)\n2 (1)\nFungal Infection\n5 (2)\n1 (0)\nInfluenza\n5 (2)\n3 (1)\nDiarrhea\n12 (5)\n7 (3)\nAbdominal Pain Upper\n5 (2)\n1 (0)\nAbdominal Distention\n3 (1)\n1 (0)\n\nAbdominal Pain\n3 (1)\n1 (0)\nStomach Discomfort\n3 (1)\n2 (1)\nDry Mouth\n3 (1)\n0 (0)\nHypertension\n8 (3)\n2 (1)\nBlood Pressure Increase\n4 (2)\n1 (0)\nAspartate Aminotransferase Increase\n6 (2)\n2 (1)\nBlood Lactate Dehydrogenase Increase\n4 (2)\n1 (0)\nBlood Glucose Increase\n3 (1)\n0 (0)\nAnxiety\n4 (2)\n0 (0)\nPain\n4 (2)\n1 (0)\nBack Pain\n3 (1)\n0 (0)\nSinus Headache\n3 (1)\n0 (0)\nNote: Percentages based on total number of study participants in each treatment\ngroup. \nAdverse Reactions for Tetracyclines: The following adverse reactions have been\nobserved in patients receiving tetracyclines at higher, antimicrobial doses:\nGastrointestinal: anorexia, nausea, vomiting, diarrhea, glossitis, dysphagia, enterocolitis,\nand inflammatory lesions (with vaginal candidiasis) in the anogenital region.\nHepatotoxicity. Esophagitis and esophageal ulcerations have been reported in patients\nreceiving the capsule forms of the drugs in the tetracycline-class. Most of the patients\nexperiencing esophagitis and/or esophageal ulceration took their medication immediately\nbefore lying down [see Dosage and Administration (2)].\nRenal toxicity: Rise in BUN has been reported and is apparently dose-related [see\nWarnings and Precautions (5.4)].\nSkin: maculopapular and erythematous rashes. Exfoliative dermatitis. Photosensitivity is\ndiscussed above [see Warnings and Precautions (5.5)].\nHypersensitivity reactions: urticaria, angioneurotic edema, anaphylaxis, anaphylactoid\npurpura, serum sickness, pericarditis, and exacerbation of systemic lupus\nerythematosus. \nBlood: Hemolytic anemia, thrombocytopenia, neutropenia, and eosinophilia.\n6.2 Postmarketing Adverse Reactions\nBecause these reactions are reported voluntarily from a population of uncertain size, it is\nnot always possible to reliably estimate their frequency or establish a causal relationship\nto drug exposure. The following adverse reactions have been identified during post\napproval use of doxycycline capsules.\nNervous system: Pseudotumor cerebri (benign intracranial hypertension), headache.\nSkin: fixed drug eruption\nPsychiatric: depression, anxiety, suicidal ideation, insomnia, abnormal dreams,\nhallucination"
+    }
+  }
+}

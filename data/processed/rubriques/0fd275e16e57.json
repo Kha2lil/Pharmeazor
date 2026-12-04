@@ -1,0 +1,57 @@
+{
+  "doc_id": "0fd275e16e57",
+  "medicament": "amoxicilline + acide clavulanique",
+  "source": "dailymed",
+  "langue": "en",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=ab1dbe70-696f-4ff9-a0c7-7406bff590ae",
+  "date_collecte": "2026-11-16",
+  "date_extraction": "2026-11-27",
+  "chemin_texte": "data/processed/textes/0fd275e16e57.txt",
+  "rubriques": {
+    "indications": {
+      "trouve": true,
+      "raison": "",
+      "titre": "4.1 Serious Hypersensitivity Reactions",
+      "methode": "numero",
+      "debut": 19187,
+      "fin": 19528,
+      "passage": "4.1 Serious Hypersensitivity Reactions\nAmoxicillin and clavulanate potassium for oral suspension is contraindicated in patients\nwith a history of serious hypersensitivity reactions (e.g., anaphylaxis or Stevens-Johnson\nsyndrome) to amoxicillin, clavulanate or to other beta-lactam antibacterial drugs (e.g.,\npenicillins and cephalosporins)."
+    },
+    "contre_indications": {
+      "trouve": true,
+      "raison": "",
+      "titre": "4 CONTRAINDICATIONS",
+      "methode": "numero+titre",
+      "debut": 19167,
+      "fin": 19187,
+      "passage": "4 CONTRAINDICATIONS"
+    },
+    "posologie": {
+      "trouve": true,
+      "raison": "",
+      "titre": "4.2 Cholestatic Jaundice/Hepatic Dysfunction",
+      "methode": "numero",
+      "debut": 19528,
+      "fin": 19796,
+      "passage": "4.2 Cholestatic Jaundice/Hepatic Dysfunction\nAmoxicillin and clavulanate potassium for oral suspension is contraindicated in patients\nwith a previous history of cholestatic jaundice/hepatic dysfunction associated with\ntreatment with amoxicillin/clavulanate potassium."
+    },
+    "interactions": {
+      "trouve": true,
+      "raison": "",
+      "titre": "7 DRUG INTERACTIONS",
+      "methode": "numero+titre",
+      "debut": 31602,
+      "fin": 33123,
+      "passage": "7 DRUG INTERACTIONS\n7.1 Probenecid\nProbenecid decreases the renal tubular secretion of amoxicillin. Concurrent use with\namoxicillin and clavulanate potassium may result in increased and prolonged blood levels\nof amoxicillin. Co-administration of probenecid is not recommended.\n7.2 Oral Anticoagulants\n\nAbnormal prolongation of prothrombin time (increased international normalized ratio\n[INR]) has been reported in patients receiving amoxicillin and oral anticoagulants.\nAppropriate monitoring should be undertaken when anticoagulants are prescribed\nconcurrently. Adjustments in the dose of oral anticoagulants may be necessary to\nmaintain the desired level of anticoagulation.\n7.3 Allopurinol\nThe concurrent administration of allopurinol and amoxicillin increases substantially the\nincidence of rashes in patients receiving both drugs as compared to patients receiving\namoxicillin alone. It is not known whether this potentiation of amoxicillin rashes is due to\nallopurinol or the hyperuricemia present in these patients. Discontinue allopurinol at the\nfirst appearance of skin rash when used concomitantly with amoxicillin and clavulanate\npotassium.\n7.4 Interference of Amoxicillin and Clavulanate Potassium with Glucose Test\nHigh urine concentrations of amoxicillin may result in false-positive reactions when\ntesting for the presence of glucose in urine using CLINITEST , Benedict’s Solution, or\nFehling’s Solution. Therefore, it is recommended that glucose tests based on enzymatic\nglucose oxidase reactions be used."
+    },
+    "effets_indesirables": {
+      "trouve": true,
+      "raison": "",
+      "titre": "6 ADVERSE REACTIONS",
+      "methode": "numero+titre",
+      "debut": 25279,
+      "fin": 31602,
+      "passage": "6 ADVERSE REACTIONS\nThe following clinically significant adverse reactions are described elsewhere in the\nlabeling:\nSerious Allergic Reactions, including Anaphylaxis [see Warnings and Precautions\n(5.1)]\nSevere Cutaneous Adverse Reactions [see Warnings and Precautions (5.2)]\nDrug-Induced Enterocolitis Syndrome (DIES) [see Warnings and Precautions (5.3)]\nHepatic Dysfunction [see Warnings and Precautions (5.4)]\nClostridioides difficile-associated diarrhea (CDAD) [see Warnings and Precautions\n(5.5)]\nSkin Rash in Patients with Mononucleosis [see Warnings and Precautions (5.6)]\n6.1 Clinical Trials Experience\nBecause clinical trials are conducted under widely varying conditions, adverse reaction\nrates observed in the clinical trials of a drug cannot be directly compared to rates in the\nclinical trials of another drug and may not reflect the rates observed in practice.\nAmoxicillin and Clavulanate Potassium for Oral Suspension\nThe most frequently reported adverse reactions in clinical trials were diarrhea/loose\n\nstools (9%), nausea (3%), skin rash and urticaria (3%), vomiting (1%) and vaginitis (1%).\nLess than 3% of patients discontinued therapy due to adverse reactions. The overall\nincidence of adverse reactions, particularly diarrhea, increased with higher\nrecommended doses. Other less frequently reported adverse reactions (˂1%) included\nabdominal discomfort, flatulence, and headache.\nIn two pivotal trials in adults with lower respiratory tract or urinary tract infections, the\noverall incidence of adverse reactions was similar between AUGMENTIN 875 mg/125 mg\nTablets every 12 hours and AUGMENTIN 500 mg/125 mg Tablets every 8 hours [see\nClinical Studies (14.1, 14.2)]. The most common adverse reaction was diarrhea, reported\nin 15% of patients receiving AUGMENTIN 875 mg/125 mg every 12 hours and 14% of\npatients receiving AUGMENTIN 500 mg/125 mg every 8 hours. The rate of severe\ndiarrhea or discontinuation due to diarrhea was 1% versus 2%, respectively.\nIn a controlled clinical trial of pediatric patients aged 2 months to 12 years with acute\notitis media [see Clinical Studies (14.5)], diarrhea was defined in the protocol as ≥3\nwatery stools or ≥4 loose/watery stools in 1 day, or ≥2 watery stools or ≥3\nloose/watery stools per day for 2 consecutive days, as recorded on diary cards. The\nincidence of diarrhea was significantly lower in patients treated with amoxicillin and\nclavulanate potassium for oral suspension 45 mg/kg/day divided every 12 hours (14%)\ncompared to patients treated with amoxicillin and clavulanate potassium for oral\nsuspension 40 mg/kg/day divided every 8 hours (34%). It is not known whether the\nstatistically significant reduction in diarrhea with the oral suspension dosed every 12\nhours, versus suspensions dosed every 8 hours, can be extrapolated to the chewable\ntablets, all of which contain mannitol. The presence of mannitol in the chewable tablets\nmay contribute to a different diarrhea profile. Severe diarrhea or discontinuation due to\ndiarrhea occurred in 3% and 8% of patients, respectively. Allergic reactions leading to\ndiscontinuation occurred in 1% and <1% of patients, and candidal infection of the diaper\narea was reported in 4% and 6% of patients, respectively.\n6.2 Postmarketing Experience\nThe following adverse reactions have been identified during postmarketing use of\namoxicillin and clavulanate potassium product. Because these reactions are reported\nvoluntarily from a population of uncertain size, it is not always possible to reliably\nestimate their frequency or establish a causal relationship to drug exposure.\nGastrointestinal: Drug-induced enterocolitis syndrome (DIES), diarrhea, nausea,\nvomiting,indigestion, gastritis, stomatitis, glossitis, black “hairy” tongue, mucocutaneous\ncandidiasis, enterocolitis, and hemorrhagic/pseudomembranous colitis. Onset of\npseudomembranous colitis symptoms may occur during or after antibacterial treatment\n[see Warnings and Precautions (5.3, 5.5)].\n \nImmune: Hypersensitivity reactions, anaphylactic reactions (including shock),\nangioedema, serum sickness-like reactions (urticaria or skin rash accompanied by\narthritis, arthralgia, myalgia, and frequently fever), hypersensitivity vasculitis [see\nWarnings and Precautions (5.1)].\n\nSkin and Appendages: Rashes, pruritus, urticaria, erythema multiforme, SJS, TEN,\nDRESS, AGEP, exfoliative dermatitis, and linear IgA bullous dermatosis [see Warnings\nand Precautions (5.1, 5.2, 5.6)].\n \nLiver: A moderate rise in AST (SGOT) and/or ALT (SGPT) has been noted in patients\ntreated with ampicillin-class antibacterials. Hepatic dysfunction, including increases in\nserum transaminases (AST and/or ALT), serum bilirubin, and/or alkaline phosphatase,\nhas been reported with amoxicillin and clavulanate potassium. It has been reported more\ncommonly in the elderly, in males, or in patients on prolonged treatment. The histologic\nfindings on liver biopsy have consisted of cholestatic, hepatocellular, or mixed\ncholestatic-hepatocellular changes. The onset of signs/symptoms of hepatic dysfunction\nmay occur during or several weeks after therapy has been discontinued. The hepatic\ndysfunction, which may be severe, is usually reversible. Deaths have been reported [see\nContraindications (4.2), Warnings and Precautions (5.4)].\n \nRenal: Interstitial nephritis and hematuria have been reported. Crystalluria has also been\nreported [see Overdosage (10)].\n \nHemic and Lymphatic Systems: Anemia, including hemolytic anemia, thrombocytopenia,\nthrombocytopenic purpura, eosinophilia, leukopenia, and agranulocytosis have been\nreported during therapy with penicillins. These reactions are usually reversible on\ndiscontinuation of therapy and are believed to be hypersensitivity phenomena. There\nhave been reports of increased prothrombin time in patients receiving amoxicillin and\nclavulanate potassium and anticoagulant therapy concomitantly [see Drug Interactions\n(7.2)].\n \nCentral Nervous System: Agitation, anxiety, behavioral changes, aseptic meningitis,\nconfusion, convulsions, dizziness, insomnia, and reversible hyperactivity have been\nreported.\nMiscellaneous: Tooth discoloration (brown, yellow, or gray staining) has been reported.\nMost reports occurred in pediatric patients. Discoloration was reduced or eliminated with\nbrushing or dental cleaning in most cases."
+    }
+  }
+}

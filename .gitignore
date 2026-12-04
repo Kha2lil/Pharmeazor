@@ -17,7 +17,7 @@ venv/
 # Notebooks
 .ipynb_checkpoints/
 
-# Index (recalculables)
+# Index recalculable (le script le régénère)
 data/index/
 
 # OS / IDE

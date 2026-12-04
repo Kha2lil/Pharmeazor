@@ -1,0 +1,57 @@
+{
+  "doc_id": "48dfc763df6c",
+  "medicament": "ciprofloxacine",
+  "source": "dailymed",
+  "langue": "en",
+  "url": "https://dailymed.nlm.nih.gov/dailymed/downloadpdffile.cfm?setId=51dde3f2-adb1-4ed8-83c6-1f63723a2529",
+  "date_collecte": "2026-11-16",
+  "date_extraction": "2026-11-27",
+  "chemin_texte": "data/processed/textes/48dfc763df6c.txt",
+  "rubriques": {
+    "indications": {
+      "trouve": true,
+      "raison": "",
+      "titre": "1 INDICATIONS AND USAGE",
+      "methode": "numero+titre",
+      "debut": 2516,
+      "fin": 2735,
+      "passage": "1 INDICATIONS AND USAGE\nCiprofloxacin otic solution, 0.2% is a quinolone antimicrobial indicated for the treatment\nof acute otitis externa due to susceptible isolates of Pseudomonas aeruginosa or\nStaphylococcus aureus."
+    },
+    "contre_indications": {
+      "trouve": true,
+      "raison": "",
+      "titre": "4 CONTRAINDICATIONS",
+      "methode": "numero+titre",
+      "debut": 3649,
+      "fin": 3873,
+      "passage": "4 CONTRAINDICATIONS\nCiprofloxacin otic solution, 0.2% is contraindicated in persons with a history of\nSections or subsections omitted from the full prescribing information are not listed.\n\nhypersensitivity to ciprofloxacin."
+    },
+    "posologie": {
+      "trouve": true,
+      "raison": "",
+      "titre": "2 DOSAGE AND ADMINISTRATION",
+      "methode": "numero+titre",
+      "debut": 2735,
+      "fin": 3649,
+      "passage": "2 DOSAGE AND ADMINISTRATION\nThe contents of one single-dose container (deliverable volume: 0.25 mL) should be\ninstilled into the affected ear twice daily (approximately 12 hours apart) for 7 days.\nWash hands before use. The solution should be warmed, by holding the container in the\nhands for at least 1 minute, to minimize the dizziness that may result from the instillation\nof a cold solution into the ear canal. The patient should lie with the affected ear upward\nand then the solution should be instilled. This position should be maintained for at least 1\nminute to facilitate penetration of the drops into the ear. Repeat, if necessary, for the\nopposite ear. Discard unused portion.\n3 DOSAGE FORMS AND STRENGTHS\nCiprofloxacin otic solution, 0.2% is a sterile, preservative-free, otic solution of\nciprofloxacin hydrochloride equivalent to 0.2 % ciprofloxacin (0.5 mg in 0.25 mL) in each\nsingle-dose container."
+    },
+    "interactions": {
+      "trouve": false,
+      "raison": "titre introuvable",
+      "titre": "",
+      "methode": "",
+      "debut": null,
+      "fin": null,
+      "passage": ""
+    },
+    "effets_indesirables": {
+      "trouve": true,
+      "raison": "",
+      "titre": "6 ADVERSE REACTIONS",
+      "methode": "numero+titre",
+      "debut": 4629,
+      "fin": 5291,
+      "passage": "6 ADVERSE REACTIONS\nBecause clinical studies are conducted under widely varying conditions, adverse drug\nreaction rates observed in the clinical studies of a drug cannot be directly compared to\nrates in the clinical studies of another drug and may not reflect the rates observed in\nclinical practice.\nIn a randomized, active-controlled clinical trial, approximately 300 patients with clinical\nsigns and symptoms of otitis externa were treated with ciprofloxacin otic solution, 0.2%.\nThe most frequently reported adverse reactions were application site pain, ear pruritus,\nfungal ear superinfection, and headache, each reported in approximately 2-3% of\npatients."
+    }
+  }
+}
