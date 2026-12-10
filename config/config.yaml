@@ -23,3 +23,12 @@ autorite:                    # niveau d'autorité (1 = plus fiable)
   afmps_notice: 3
   afmps_dhpc: 3
   ansm_notice: 3
+  thesaurus: 3
+
+  regles:
+  max_regenerations: 1
+  dictionnaire_csv: data/processed/dictionnaire_medicaments.csv
+  documents_csv: data/metadata/documents.csv
+  interactions_csv: data/processed/interactions_40.csv
+  nomenclature_xlsx: data/reference/liste_40_medicaments_verifie.xlsx
+  rubriques_dir: data/processed/rubriques

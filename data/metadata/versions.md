@@ -4,7 +4,7 @@ Document de traçabilité. Chaque source ci-dessous est versionnée par sa date 
 
 ## Nomenclature algérienne (MIPH)
 
-- **Fichier** : `Projet2_Liste_40_medicaments_verifie (1).xlsx` (feuille `Détail nomenclature`)
+- **Fichier** : `liste_40_medicaments_verifie.xlsx` (feuille `Détail nomenclature`)
 - **Version** : Nomenclature nationale des produits pharmaceutiques, usage médecine humaine, au **31/08/2026**
 - **Source officielle** : Ministère de l'Industrie pharmaceutique (MIPH)
 - **Feuilles** : `Active (31/08/2026)` (718 présentations), `Retraits` (657), `Non renouvelés` (304)

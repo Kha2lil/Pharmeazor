@@ -17,6 +17,7 @@ from src.normalisation.matcher import (
     resoudre,
     trouver_equivalents,
 )
+from src.normalisation.requetes import developper_requete
 
 DICTIONNAIRE = ROOT / "data" / "processed" / "dictionnaire_medicaments.csv"
 STATUTS_ACTIFS = {"active", "algerie:oui", "oui"}
@@ -93,12 +94,24 @@ def _remplacer_atc(question: str, dico: list[dict[str, str]]) -> tuple[str, list
     return RE_ATC.sub(remplacer, question), traces
 
 
-def normaliser_question(question: str, dico: list[dict[str, str]] | None = None) -> tuple[str, list[dict]]:
-    """Renvoie (question normalisee, traces auditables)."""
+def normaliser_question(
+    question: str,
+    dico: list[dict[str, str]] | None = None,
+    *,
+    developper: bool = True,
+) -> tuple[str, list[dict]]:
+    """Renvoie (question normalisee, traces auditables).
+
+    La normalisation des medicaments (alias -> DCI, ATC -> DCI) reste la
+    seule source de traces. L'expansion de rubrique est volontairement
+    separee : elle ne cree pas de faux passage F3 et peut etre desactivee.
+    """
     if dico is None:
         dico = charger_dictionnaire()
     texte, traces = _remplacer_alias(question, dico)
     texte, traces_atc = _remplacer_atc(texte, dico)
+    if developper:
+        texte, _ = developper_requete(texte)
     return texte, traces + traces_atc
 
 

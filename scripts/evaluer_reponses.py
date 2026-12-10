@@ -47,9 +47,11 @@ def charger_questions(chemin: Path | str = JEU_DEFAUT) -> list[dict]:
     questions = json.loads(chemin.read_text(encoding="utf-8"))
     if not questions:
         raise ValueError(f"Aucune question dans {chemin}")
-    # Compatibilite : le jeu principal historique contient 32 questions.
-    if chemin.resolve() == JEU_DEFAUT.resolve() and len(questions) != 32:
-        raise ValueError(f"32 questions attendues, {len(questions)} trouvees")
+    if len(questions) != 32:
+        print(
+            f"Note : {len(questions)} question(s) chargee(s) depuis {chemin} "
+            "(jeu different de 32, chargement autorise)."
+        )
     ids = [q["id"] for q in questions]
     if len(ids) != len(set(ids)):
         raise ValueError("IDs de questions dupliques")
@@ -315,7 +317,7 @@ def construire_rapport(payload: dict, entrees: list[dict]) -> str:
         lignes.append("|---|---|")
         for entree in manquants[:15]:
             valeurs = ", ".join(entree["controle"]["nombres_introuvables"])
-            lignes.append(f"| Q{entree['id']} | {valeurs} |")
+            lignes.append(f"| {etiquette(entree['id'])} | {valeurs} |")
         if len(manquants) > 15:
             lignes.append(f"| … | {len(manquants) - 15} autres questions |")
     else:
