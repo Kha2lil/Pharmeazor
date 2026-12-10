@@ -100,11 +100,11 @@ def generer_rapport_evaluation(
             for c in candidats[:3]
         )
 
-        # Un cas ambigu est considéré conforme s'il est signalé ('ambigu') ou clairement résolu ('ok' avec bonne DCI)
+        # Un cas ambigu n'est conforme que s'il est explicitement signalé ('ambigu').
         if statut_attendu == "inconnu":
             est_conforme = statut == "inconnu"
         elif statut_attendu == "ambigu":
-            est_conforme = statut in {"ambigu", "ok"}
+            est_conforme = statut == "ambigu"
         else:
             est_conforme = statut == "ok" and dci_top1 == dci_attendue
 

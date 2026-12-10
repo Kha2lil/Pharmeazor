@@ -6,7 +6,14 @@ import csv
 from pathlib import Path
 
 from src.normalisation.build import COLONNES, build_dictionary
-from src.normalisation.matcher import charger, resoudre, trouver_equivalents
+from src.normalisation.matcher import (
+    charger,
+    norm_dci,
+    norm_dosage,
+    norm_forme,
+    resoudre,
+    trouver_equivalents,
+)
 
 
 def _sample_dico() -> list[dict[str, str]]:
@@ -248,3 +255,106 @@ def test_evaluation_chiffree_40_saisies_et_plus() -> None:
 
     precision = correct / len(cas_test)
     assert precision >= 0.80, f"Taux trop bas : {correct}/{len(cas_test)} ({precision:.2%})"
+
+
+def _dico_sel() -> list[dict[str, str]]:
+    base = {
+        "atc": "N02AX02",
+        "type": "marque",
+        "classe": "Antalgiques",
+        "classe_thesaurus": "",
+        "statut": "active",
+    }
+    return [
+        {
+            "alias": "tramadol",
+            "dci": "tramadol",
+            "atc": "N02AX02",
+            "type": "dci",
+            "classe": "Antalgiques",
+            "classe_thesaurus": "",
+            "statut": "oui",
+            "forme": "",
+            "dosage": "",
+            "marque": "",
+        },
+        {
+            **base,
+            "alias": "TRAMADOL SANDOZ",
+            "dci": "tramadol",
+            "forme": "COMPRIME",
+            "dosage": "50MG",
+            "marque": "TRAMADOL SANDOZ",
+        },
+        {
+            **base,
+            "alias": "TRAMADOL ALMUS",
+            "dci": "tramadol",
+            "forme": "COMPRIME",
+            "dosage": "50MG",
+            "marque": "TRAMADOL ALMUS",
+        },
+        {
+            **base,
+            "alias": "CONTRAMAL",
+            "dci": "tramadol",
+            "forme": "GELULE",
+            "dosage": "50MG",
+            "marque": "CONTRAMAL",
+        },
+    ]
+
+
+def test_normalisation_sel_forme_dosage() -> None:
+    assert norm_dci("chlorhydrate de tramadol") == "tramadol"
+    assert norm_dci("TRAMADOL CHLORHYDRATE") == "tramadol"
+    assert norm_dci("paracétamol") == "paracetamol"
+    assert norm_dci("amoxicilline sodique") == "amoxicilline"
+    assert norm_dci("amoxicilline sodium") == "amoxicilline"
+    assert norm_dci("calcium carbonate") == "calcium carbonate"
+    assert norm_dci("sodium acetate") == "sodium acetate"
+    assert norm_dci("magnesium sulfate") == "magnesium sulfate"
+    assert norm_dci("sodium") == "sodium"
+    assert norm_dci("DOLIPRANE") == "doliprane"
+
+    assert norm_forme("COMPRIMÉS") == norm_forme("comprime") == "comprime"
+    assert norm_forme("gélules") == norm_forme("GELULE") == "gelule"
+
+    assert norm_dosage("500 mg") == norm_dosage("500MG") == "500mg"
+    assert norm_dosage("50 mg / 2 ml") == norm_dosage("50MG/2ML") == "50mg2ml"
+
+
+def test_resoudre_sel_et_dci_exacte_sans_faux_ambigu() -> None:
+    dico = _dico_sel()
+
+    res = resoudre("chlorhydrate de tramadol", dico)
+    assert res["statut"] == "ok"
+    assert res["candidats"][0]["dci"] == "tramadol"
+
+    res = resoudre("tramadol", dico)
+    assert res["statut"] == "ok"
+    assert res["candidats"][0]["dci"] == "tramadol"
+    assert res["candidats"][0]["alias"] == "tramadol"
+
+    res = resoudre("TRAMADOL SANDOZ", dico)
+    assert res["statut"] == "ok"
+    assert res["candidats"][0]["alias"] == "TRAMADOL SANDOZ"
+
+    res = resoudre("tramadol sandoz", dico)
+    assert res["statut"] == "ok"
+    assert res["candidats"][0]["dci"] == "tramadol"
+
+
+def test_trouver_equivalents_sel_forme_dosage() -> None:
+    dico = _dico_sel()
+    eqs = trouver_equivalents(
+        "chlorhydrate de tramadol",
+        "cp",
+        "50 mg",
+        dico,
+        exclure_marque="TRAMADOL SANDOZ",
+    )
+    assert [e["marque"] for e in eqs] == ["TRAMADOL ALMUS"]
+
+    assert trouver_equivalents("tramadol", "COMPRIME", "100MG", dico) == []
+    assert trouver_equivalents("tramadol", "GELULE", "50MG", dico)[0]["marque"] == "CONTRAMAL"

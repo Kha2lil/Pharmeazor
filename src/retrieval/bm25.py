@@ -15,7 +15,7 @@ import unicodedata
 import numpy as np
 from rank_bm25 import BM25Okapi
 
-from .chunks import charger_chunks
+from .chunks import charger_chunks_cached
 
 # Mots vides simples. La negation n'est PAS dans cette liste.
 STOPWORDS = frozenset("""
@@ -48,9 +48,11 @@ def tokeniser(texte: str) -> list[str]:
 class BM25Index:
     """Index BM25 sur un profil de chunks, aligne avec les metadonnees."""
 
-    def __init__(self, profil: str = "sel"):
+    def __init__(self, profil: str = "800"):
         self.profil = profil
-        self.chunks = charger_chunks(profil)
+        # Meme tuple partage que l'index semantique et l'hybride : on evite
+        # de relire et de reparser 133k lignes JSON pour chaque index.
+        self.chunks = charger_chunks_cached(profil)
         self.corpus = [
             tokeniser(chunk.get("texte_embedding") or chunk["texte"]) or ["_vide_"]
             for chunk in self.chunks
@@ -78,18 +80,30 @@ class BM25Index:
         scores = np.asarray(self.bm25.get_scores(requete), dtype=np.float32)
 
         masque = self._masque(filtre)
-        globaux = np.arange(len(self.chunks)) if masque is None else np.flatnonzero(masque)
-        if len(globaux) == 0:
-            return []
-        locaux = scores[globaux]
+        if masque is None:
+            indices: np.ndarray | None = None
+            locaux = scores
+        else:
+            indices = np.flatnonzero(masque)
+            if len(indices) == 0:
+                return []
+            locaux = scores[indices]
 
-        n = min(k, len(globaux))
-        meilleurs = np.argpartition(-locaux, n - 1)[:n]
-        meilleurs = meilleurs[np.argsort(-locaux[meilleurs])]
+        n = min(k, len(locaux))
+        candidats = np.argpartition(-locaux, n - 1)[:n]
+        # Tri deterministe : score decroissant puis chunk_id, pour que deux
+        # egalites de score ne dependent pas de argpartition.
+        classement = sorted(
+            candidats.tolist(),
+            key=lambda position: (
+                -float(locaux[position]),
+                self.chunks[position if indices is None else int(indices[position])]["chunk_id"],
+            ),
+        )
 
         resultats: list[dict] = []
-        for rang, position in enumerate(meilleurs, start=1):
-            i = int(globaux[position])
+        for rang, position in enumerate(classement, start=1):
+            i = position if indices is None else int(indices[position])
             objet = dict(self.chunks[i])
             objet["score"] = float(locaux[position])
             objet["rank"] = rang
@@ -98,11 +112,11 @@ class BM25Index:
 
 
 @lru_cache(maxsize=3)
-def get_index(profil: str = "sel") -> BM25Index:
+def get_index(profil: str = "800") -> BM25Index:
     """Un seul index BM25 charge par profil et par processus."""
     return BM25Index(profil)
 
 
-def retrieve(question: str, k: int = 3, profil: str = "sel", filtre: dict | None = None) -> list[dict]:
+def retrieve(question: str, k: int = 3, profil: str = "800", filtre: dict | None = None) -> list[dict]:
     """Interface commune, identique a celle de l'index semantique."""
     return get_index(profil).retrieve(question, k=k, filtre=filtre)
