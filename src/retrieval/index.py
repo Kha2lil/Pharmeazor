@@ -12,13 +12,18 @@ import json
 
 import numpy as np
 
-from .chunks import charger_chunks
+from .chunks import charger_chunks_cached
 from .embeddings import (
     chemin_embeddings,
     chemin_ids,
     chemin_metadata,
     embed_requete,
 )
+
+
+def _indice_global(indices: np.ndarray | None, position: int) -> int:
+    """Position dans le classement -> ligne reelle (identite sans filtre)."""
+    return position if indices is None else int(indices[position])
 
 
 class IndexSemantique:
@@ -28,7 +33,7 @@ class IndexSemantique:
         self.profil = profil
         self.vecteurs = np.load(chemin_embeddings(profil))
         self.ids: list[str] = json.loads(chemin_ids(profil).read_text(encoding="utf-8"))
-        self.chunks = charger_chunks(profil)
+        self.chunks = charger_chunks_cached(profil)
         self.metadata: dict = json.loads(chemin_metadata(profil).read_text(encoding="utf-8"))
         if not (len(self.vecteurs) == len(self.ids) == len(self.chunks)):
             raise ValueError(
@@ -53,18 +58,33 @@ class IndexSemantique:
             return []
         requete = embed_requete(question)
         masque = self._masque(filtre)
-        globaux = np.arange(len(self.vecteurs)) if masque is None else np.flatnonzero(masque)
-        if len(globaux) == 0:
-            return []
-        scores = self.vecteurs[globaux] @ requete
 
-        n = min(k, len(globaux))
-        meilleurs = np.argpartition(-scores, n - 1)[:n]
-        meilleurs = meilleurs[np.argsort(-scores[meilleurs])]
+        # Sans filtre, on interroge directement la matrice : indexer avec
+        # np.arange copiait les 133k x 384 vecteurs (~204 Mo) a chaque requete.
+        if masque is None:
+            indices: np.ndarray | None = None
+            scores = self.vecteurs @ requete
+        else:
+            indices = np.flatnonzero(masque)
+            if len(indices) == 0:
+                return []
+            scores = self.vecteurs[indices] @ requete
+
+        n = min(k, len(scores))
+        candidats = np.argpartition(-scores, n - 1)[:n]
+        # Tri deterministe : score decroissant puis chunk_id (les egalites de
+        # score ne doivent pas dependre de l'ordre interne de argpartition).
+        classement = sorted(
+            candidats.tolist(),
+            key=lambda position: (
+                -float(scores[position]),
+                self.chunks[_indice_global(indices, position)]["chunk_id"],
+            ),
+        )
 
         resultats: list[dict] = []
-        for rang, position in enumerate(meilleurs, start=1):
-            i = int(globaux[position])
+        for rang, position in enumerate(classement, start=1):
+            i = _indice_global(indices, position)
             objet = dict(self.chunks[i])
             objet["score"] = float(scores[position])
             objet["rank"] = rang

@@ -34,6 +34,98 @@ def norm_compact(s: str | None) -> str:
     return re.sub(r"[^a-z0-9]+", "", base)
 
 
+# Sels, hydrates et formes galeniques courantes. Ils ne changent pas la DCI :
+# « chlorhydrate de tramadol » et « tramadol » designent la meme substance.
+_SELS = frozenset({
+    "anhydre", "anhydrous", "besilate", "bromide", "bromure", "chlorhydrate",
+    "citrate", "dihydrate", "fumarate", "gluconate", "hydrate",
+    "hydrochloride", "iodide", "iodure", "lactate", "maleate", "mesylate",
+    "monohydrate", "nitrate", "phosphate", "succinate", "sulfate",
+    "sulphate", "tartrate", "acetate",
+})
+# Un element seul peut etre la substance elle-meme (« calcium carbonate »).
+# On ne le retire donc que lorsqu'il suit un nom de substance.
+_SELS_ELEMENTS = frozenset({
+    "calcium", "calcique", "magnesium", "magnesien", "potassium",
+    "potassique", "sodique", "sodium",
+})
+_CONNECTEURS_SEL = frozenset({"de", "d"})
+
+
+def _sans_sel(texte: str) -> str:
+    """Retire les sels/hydrates sans toucher au reste du nom."""
+    tokens = [t for t in re.split(r"[\s\-]+", texte) if t]
+    gardes: list[str] = []
+    for index, token in enumerate(tokens):
+        if token in _SELS:
+            continue
+        if token in _SELS_ELEMENTS and index > 0:
+            continue
+        if token in _CONNECTEURS_SEL and not gardes:
+            continue
+        gardes.append(token)
+    while gardes and gardes[-1] in _CONNECTEURS_SEL:
+        gardes.pop()
+    # Ne jamais reduire une substance a un simple element : « sodium
+    # acetate » et « magnesium sulfate » restent des noms complets.
+    if gardes and all(t in _SELS_ELEMENTS for t in gardes) and len(tokens) > 1:
+        return texte
+    return " ".join(gardes)
+
+
+def norm_dci(s: str | None) -> str:
+    """Normalise une DCI en ignorant accents, sels et hydrates.
+
+    La valeur canonique du dictionnaire n'est jamais modifiee : cette forme
+    sert uniquement aux comparaisons et a la recherche d'equivalents.
+    """
+    base = norm(s)
+    if not base:
+        return ""
+    base = re.sub(r"\([^)]*\)", " ", base)
+    base = re.sub(r"[^a-z0-9\s-]+", " ", base)
+    base = re.sub(r"\s+", " ", base).strip()
+    sans_sel = _sans_sel(base)
+    return sans_sel or base
+
+
+def norm_forme(s: str | None) -> str:
+    """Normalise une forme pharmaceutique pour comparaison."""
+    base = norm_compact(s)
+    variantes = {
+        "cp": "comprime",
+        "cpr": "comprime",
+        "comprimes": "comprime",
+        "gel": "gelule",
+        "gelules": "gelule",
+        "gellules": "gelule",
+        "sachets": "sachet",
+    }
+    return variantes.get(base, base)
+
+
+def norm_dosage(s: str | None) -> str:
+    """Normalise un dosage : unites collees, accents et espaces ignores."""
+    texte = norm(s)
+    if not texte:
+        return ""
+    texte = (
+        texte.replace("microgrammes", "mcg")
+        .replace("microgramme", "mcg")
+        .replace("µg", "mcg")
+        .replace("ug", "mcg")
+        .replace("milligrammes", "mg")
+        .replace("milligramme", "mg")
+        .replace("grammes", "g")
+        .replace("gramme", "g")
+        .replace("millilitres", "ml")
+        .replace("millilitre", "ml")
+        .replace(",", ".")
+    )
+    texte = re.sub(r"\s+", "", texte)
+    return re.sub(r"[^a-z0-9.]+", "", texte)
+
+
 def charger(path: Path) -> list[dict[str, str]]:
     """Charge le dictionnaire de normalisation depuis un fichier CSV."""
     with open(path, encoding="utf-8", newline="") as f:
@@ -47,10 +139,14 @@ def trouver_equivalents(
     dico: list[dict[str, str]],
     exclure_marque: str | None = None,
 ) -> list[dict[str, str]]:
-    """Retourne les produits equivalents : meme DCI, meme forme et meme dosage."""
-    target_dci = norm(dci)
-    target_forme = norm_compact(forme)
-    target_dosage = norm_compact(dosage)
+    """Retourne les produits equivalents : meme DCI, meme forme et meme dosage.
+
+    La comparaison des DCI ignore les sels et hydrates (« chlorhydrate de »,
+    « sodium », etc.). La valeur renvoyee reste celle du dictionnaire.
+    """
+    target_dci = norm_dci(dci)
+    target_forme = norm_forme(forme)
+    target_dosage = norm_dosage(dosage)
     excluded_brand = norm_compact(exclure_marque) if exclure_marque else ""
 
     if not target_dci or not target_forme or not target_dosage:
@@ -62,11 +158,11 @@ def trouver_equivalents(
     for row in dico:
         if row.get("type") != "marque":
             continue
-        if norm(row.get("dci")) != target_dci:
+        if norm_dci(row.get("dci")) != target_dci:
             continue
-        if norm_compact(row.get("forme")) != target_forme:
+        if norm_forme(row.get("forme")) != target_forme:
             continue
-        if norm_compact(row.get("dosage")) != target_dosage:
+        if norm_dosage(row.get("dosage")) != target_dosage:
             continue
 
         marque_val = row.get("marque") or row.get("alias") or ""
@@ -74,10 +170,10 @@ def trouver_equivalents(
             continue
 
         key = (
-            norm(row.get("dci")),
+            norm_dci(row.get("dci")),
             norm_compact(marque_val),
-            norm_compact(row.get("forme")),
-            norm_compact(row.get("dosage")),
+            norm_forme(row.get("forme")),
+            norm_dosage(row.get("dosage")),
         )
         if key in seen_keys:
             continue
@@ -87,10 +183,49 @@ def trouver_equivalents(
     return equivalents
 
 
+def _candidat(
+    row: dict[str, str],
+    score: float = 100.0,
+    alias: str | None = None,
+) -> dict[str, Any]:
+    """Construit un candidat homogene a partir d'une ligne du dictionnaire."""
+    return {
+        "alias": row.get("alias", "") if alias is None else alias,
+        "dci": row.get("dci", ""),
+        "atc": row.get("atc", ""),
+        "classe": row.get("classe", ""),
+        "classe_thesaurus": row.get("classe_thesaurus", ""),
+        "statut": row.get("statut", ""),
+        "forme": row.get("forme", ""),
+        "dosage": row.get("dosage", ""),
+        "marque": row.get("marque", ""),
+        "score": float(score),
+    }
+
+
+def _ligne_reference(rows: list[dict[str, str]]) -> dict[str, str]:
+    """Prefere la ligne DCI canonique, sinon la premiere ligne stable."""
+    return next((r for r in rows if r.get("type") == "dci"), rows[0])
+
+
+def _resultat_ok(row: dict[str, str], dico: list[dict[str, str]]) -> dict[str, Any]:
+    top = _candidat(row)
+    eqs = trouver_equivalents(
+        top["dci"],
+        top.get("forme", ""),
+        top.get("dosage", ""),
+        dico,
+        exclure_marque=(top.get("marque") or top.get("alias") or ""),
+    )
+    return {"statut": "ok", "candidats": [top], "equivalents": eqs}
+
+
 def resoudre(saisie: str, dico: list[dict[str, str]]) -> dict[str, Any]:
     """Resout une saisie vers {statut: ok|ambigu|inconnu, candidats: [...], equivalents: [...]}.
 
-    Les cas ambigus sont SIGNALES, jamais tranches en silence.
+    Une correspondance exacte (alias, marque, DCI ou DCI sans sel) est
+    tranchee de facon deterministe. Les noms seulement proches restent
+    signales comme ambigus, jamais tranches en silence.
     """
     query = norm(saisie)
     if not query or not dico:
@@ -112,6 +247,7 @@ def resoudre(saisie: str, dico: list[dict[str, str]]) -> dict[str, Any]:
                     "statut": r.get("statut", ""),
                     "forme": r.get("forme", ""),
                     "dosage": r.get("dosage", ""),
+                    "marque": r.get("marque", ""),
                     "score": 100.0,
                 }
                 for r in atc_matches[:5]
@@ -120,62 +256,75 @@ def resoudre(saisie: str, dico: list[dict[str, str]]) -> dict[str, Any]:
                 return {"statut": "ambigu", "candidats": cands, "equivalents": []}
             top = cands[0]
             eqs = trouver_equivalents(
-                top["dci"], top.get("forme", ""), top.get("dosage", ""), dico, exclure_marque=top.get("alias")
+                top["dci"],
+                top.get("forme", ""),
+                top.get("dosage", ""),
+                dico,
+                exclure_marque=(top.get("marque") or top.get("alias") or ""),
             )
             return {"statut": "ok", "candidats": [top], "equivalents": eqs}
 
     alias_map: dict[str, dict[str, str]] = {}
+    marque_map: dict[str, list[dict[str, str]]] = {}
+    dci_map: dict[str, list[dict[str, str]]] = {}
+    alias_sans_sel: dict[str, list[dict[str, str]]] = {}
+
     for r in dico:
         key = norm(r.get("alias"))
         if key and key not in alias_map:
             alias_map[key] = r
+        marque = norm(r.get("marque"))
+        if marque:
+            marque_map.setdefault(marque, []).append(r)
+        dci = norm_dci(r.get("dci"))
+        if dci:
+            dci_map.setdefault(dci, []).append(r)
+        alias_base = norm_dci(r.get("alias"))
+        if alias_base:
+            alias_sans_sel.setdefault(alias_base, []).append(r)
 
     if not alias_map:
         return {"statut": "inconnu", "candidats": [], "equivalents": []}
 
-    # Correspondance exacte prioritaire sur l'alias normalise
+    # 1) Correspondance exacte prioritaire sur l'alias normalise.
     if query in alias_map:
-        best_row = alias_map[query]
-        top = {
-            "alias": query,
-            "dci": best_row.get("dci", ""),
-            "atc": best_row.get("atc", ""),
-            "classe": best_row.get("classe", ""),
-            "classe_thesaurus": best_row.get("classe_thesaurus", ""),
-            "statut": best_row.get("statut", ""),
-            "forme": best_row.get("forme", ""),
-            "dosage": best_row.get("dosage", ""),
-            "score": 100.0,
-        }
-        eqs = trouver_equivalents(
-            top["dci"],
-            top.get("forme", ""),
-            top.get("dosage", ""),
-            dico,
-            exclure_marque=best_row.get("marque") or best_row.get("alias"),
-        )
-        return {"statut": "ok", "candidats": [top], "equivalents": eqs}
+        return _resultat_ok(alias_map[query], dico)
 
+    # 2) Correspondance exacte sur la marque (colonne dediee).
+    if query in marque_map:
+        rows = marque_map[query]
+        if len({norm_dci(r.get("dci")) for r in rows if r.get("dci")}) > 1:
+            cands = [_candidat(r) for r in rows[:3]]
+            return {"statut": "ambigu", "candidats": cands, "equivalents": []}
+        return _resultat_ok(_ligne_reference(rows), dico)
+
+    # 3) Correspondance exacte sur la DCI, sels et hydrates ignores.
+    query_dci = norm_dci(saisie)
+    if query_dci in dci_map:
+        rows = dci_map[query_dci]
+        dcis = {norm_dci(r.get("dci")) for r in rows if r.get("dci")}
+        if len(dcis) > 1:
+            cands = [_candidat(r) for r in rows[:3]]
+            return {"statut": "ambigu", "candidats": cands, "equivalents": []}
+        return _resultat_ok(_ligne_reference(rows), dico)
+
+    # 4) Alias exact une fois le sel retire (ex. « chlorhydrate de tramadol »).
+    if query_dci in alias_sans_sel:
+        rows = alias_sans_sel[query_dci]
+        dcis = {norm_dci(r.get("dci")) for r in rows if r.get("dci")}
+        if len(dcis) > 1:
+            cands = [_candidat(r) for r in rows[:3]]
+            return {"statut": "ambigu", "candidats": cands, "equivalents": []}
+        return _resultat_ok(_ligne_reference(rows), dico)
+
+    # 5) Noms seulement proches : on signale sans trancher.
     res = process.extract(query, list(alias_map.keys()), scorer=fuzz.WRatio, limit=5)
     if not res or res[0][1] < 70:
         return {"statut": "inconnu", "candidats": [], "equivalents": []}
 
     cands: list[dict[str, Any]] = []
     for a, score, _ in res:
-        row = alias_map[a]
-        cands.append(
-            {
-                "alias": a,
-                "dci": row.get("dci", ""),
-                "atc": row.get("atc", ""),
-                "classe": row.get("classe", ""),
-                "classe_thesaurus": row.get("classe_thesaurus", ""),
-                "statut": row.get("statut", ""),
-                "forme": row.get("forme", ""),
-                "dosage": row.get("dosage", ""),
-                "score": float(score),
-            }
-        )
+        cands.append(_candidat(alias_map[a], score=score, alias=a))
 
     top_score = cands[0]["score"]
     near_cands = [c for c in cands if (top_score - c["score"]) < SEUIL_AMBIGU]
@@ -190,6 +339,6 @@ def resoudre(saisie: str, dico: list[dict[str, str]]) -> dict[str, Any]:
         best.get("forme", ""),
         best.get("dosage", ""),
         dico,
-        exclure_marque=best.get("alias"),
+        exclure_marque=(best.get("marque") or best.get("alias")),
     )
     return {"statut": "ok", "candidats": [best], "equivalents": eqs}

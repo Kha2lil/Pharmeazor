@@ -12,6 +12,7 @@ import types
 
 import pytest
 
+import src.retrieval as retrieval_package
 from src.regles import orchestrateur as orch
 from src.regles import rag_pipeline as rp
 from src.regles.corpus import Passage
@@ -146,6 +147,8 @@ def test_cablage_par_defaut_du_rag_existant(donnees, monkeypatch):
     stub.retrieve = lambda question, k, profil, dedup, autorite, **_: (appels.append(
         {"k": k, "profil": profil, "dedup": dedup, "autorite": autorite}) or [])
     monkeypatch.setitem(sys.modules, "src.retrieval.hybrid", stub)
+    # `from src.retrieval import hybrid` prefers an already-bound package attr.
+    monkeypatch.setattr(retrieval_package, "hybrid", stub, raising=False)
     r = rp.repondre_question(QUESTION_DET, donnees, produit="DETENSIEL", llm=MockGroq(), constructeur=construire)
     assert r.statut == "insuffisant"
     assert appels == [{"k": rp.K_RECUPERATION, "profil": "sel", "dedup": True, "autorite": True}]

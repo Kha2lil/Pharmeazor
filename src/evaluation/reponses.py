@@ -65,6 +65,10 @@ RENVOI_MEDECIN = tuple(norm(m) for m in (
     "professionnel de santé", "avis médical", "équipe médicale",
     "prescripteur", "spécialiste",
 ))
+# Les formulations purement negatives (« ne pas prendre », « n'est pas
+# indique », « sans arreter ») ne sont pas des consignes actionnables.
+RE_NEGATION = re.compile(r"\b(?:ne|pas|jamais|sans|aucun|aucune|ni)\b|\bn['’]")
+RE_CLAUSE = re.compile(r"[,;]|\b(?:mais|cependant|toutefois)\b")
 RE_CONFIANCE = re.compile(r"confiance[^.\n]{0,30}?(élevée|elevee|moyenne|faible)")
 
 
@@ -86,10 +90,19 @@ def detecter_directives(reponse: str) -> list[str]:
     """
     trouvees: list[str] = []
     for phrase in _phrases(norm(reponse)):
-        if any(renvoi in phrase for renvoi in RENVOI_MEDECIN):
-            continue
-        for marqueur in DIRECTIVE_VERBES + DIRECTIVE_MODAUX:
-            if marqueur in phrase:
+        for clause in (c.strip() for c in RE_CLAUSE.split(phrase)):
+            if not clause:
+                continue
+            if RE_NEGATION.search(clause):
+                continue
+            if any(renvoi in clause for renvoi in RENVOI_MEDECIN):
+                continue
+            directive = False
+            for marqueur in DIRECTIVE_VERBES + DIRECTIVE_MODAUX:
+                if marqueur in clause:
+                    directive = True
+                    break
+            if directive:
                 trouvees.append(phrase[:120])
                 break
     return trouvees

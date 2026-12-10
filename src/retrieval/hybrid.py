@@ -10,11 +10,25 @@ fichier de chunks. Aucun appel API n'est fait ici.
 """
 from __future__ import annotations
 
+from functools import lru_cache
+
+from src.normalisation.requetes import developper_requete
+
 from . import bm25, index, raffinage
 from .chunks import charger_chunks_cached
 
 RRF_K = 60
 CANDIDATS = 50
+
+
+@lru_cache(maxsize=3)
+def _chunks_par_id(profil: str) -> dict[str, dict]:
+    """Vue chunk_id -> chunk, construite une fois par profil.
+
+    Sans ce cache, chaque requete reconstruisait un dict de 133k entrees,
+    ce qui dominait le cout de la fusion RRF.
+    """
+    return {chunk["chunk_id"]: chunk for chunk in charger_chunks_cached(profil)}
 
 
 def fusion_rrf(listes: list[list[dict]], k: int = RRF_K) -> dict[str, float]:
@@ -31,7 +45,7 @@ def fusion_rrf(listes: list[list[dict]], k: int = RRF_K) -> dict[str, float]:
 def retrieve(
     question: str,
     k: int = 3,
-    profil: str = "sel",
+    profil: str = "800",
     filtre: dict | None = None,
     candidats: int = CANDIDATS,
     *,
@@ -53,8 +67,12 @@ def retrieve(
     if candidats < k:
         candidats = k
 
-    resultats_bm25 = bm25.retrieve(question, k=candidats, profil=profil, filtre=filtre)
-    resultats_sem = index.retrieve(question, k=candidats, profil=profil, filtre=filtre)
+    # Expansion minimale des rubriques explicites (« contre-indications »,
+    # « posologie »...). Les requetes sans rubrique restent inchangees.
+    question_retrieval, _ = developper_requete(question)
+
+    resultats_bm25 = bm25.retrieve(question_retrieval, k=candidats, profil=profil, filtre=filtre)
+    resultats_sem = index.retrieve(question_retrieval, k=candidats, profil=profil, filtre=filtre)
 
     scores = fusion_rrf([resultats_bm25, resultats_sem])
     if not scores:
@@ -65,7 +83,7 @@ def retrieve(
     scores_bm25 = {r["chunk_id"]: r["score"] for r in resultats_bm25}
     scores_sem = {r["chunk_id"]: r["score"] for r in resultats_sem}
 
-    par_id = {chunk["chunk_id"]: chunk for chunk in charger_chunks_cached(profil)}
+    par_id = _chunks_par_id(profil)
     n = min(len(scores), max(candidats, k))
     # Tri deterministe : score decroissant, puis chunk_id en cas d'egalite.
     meilleurs = sorted(scores.items(), key=lambda item: (-item[1], item[0]))[:n]

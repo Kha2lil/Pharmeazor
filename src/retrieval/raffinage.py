@@ -12,9 +12,11 @@ from __future__ import annotations
 
 import hashlib
 import re
+import unicodedata
 from collections import Counter
 from functools import lru_cache
 
+import numpy as np
 from sentence_transformers import CrossEncoder
 
 MODELE_RERANKER = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"
@@ -26,9 +28,33 @@ def _texte(resultat: dict) -> str:
     return resultat.get("texte_embedding") or resultat.get("texte", "")
 
 
+def _normaliser_texte(texte: str) -> str:
+    """Replie accents, casse et ponctuation avant comparaison."""
+    decompose = unicodedata.normalize("NFKD", texte)
+    sans_accents = "".join(c for c in decompose if not unicodedata.combining(c))
+    sans_ponctuation = re.sub(r"[^\w\s]+", " ", sans_accents.casefold())
+    return re.sub(r"\s+", " ", sans_ponctuation).strip()
+
+
 def _cle_texte(texte: str) -> str:
-    normalise = re.sub(r"\s+", " ", texte).strip().casefold()
+    normalise = _normaliser_texte(texte)
+    if not normalise:
+        return ""
     return hashlib.sha256(normalise.encode("utf-8")).hexdigest()
+
+
+def _cle_resultat(resultat: dict) -> str:
+    """Cle de dedoublage ; un texte vide ne fusionne pas des chunks distincts."""
+    cle = _cle_texte(_texte(resultat))
+    return cle or f"vide:{resultat['chunk_id']}"
+
+
+def _vers_float(valeur) -> float:
+    """Scalaire float robuste (numpy scalar, array shape (1,) / (1,1), liste...)."""
+    tableau = np.asarray(valeur, dtype=np.float32)
+    if tableau.size == 0:
+        raise ValueError("Score reranker vide.")
+    return float(tableau.reshape(-1)[0])
 
 
 def _autorite(resultat: dict) -> int:
@@ -40,7 +66,7 @@ def _autorite(resultat: dict) -> int:
 
 def compter_doublons(chunks: list[dict]) -> dict:
     """Mesure la redondance textuelle du corpus avant dedoublage."""
-    comptes = Counter(_cle_texte(_texte(chunk)) for chunk in chunks)
+    comptes = Counter(_cle_resultat(chunk) for chunk in chunks)
     return {
         "chunks": len(chunks),
         "textes_uniques": len(comptes),
@@ -53,7 +79,7 @@ def dedoubler(resultats: list[dict]) -> list[dict]:
     """Garde un seul extrait par texte identique : autorite, date, puis score."""
     meilleurs: dict[str, dict] = {}
     for resultat in resultats:
-        cle = _cle_texte(_texte(resultat))
+        cle = _cle_resultat(resultat)
         courant = meilleurs.get(cle)
         critere = (
             -_autorite(resultat),
@@ -118,7 +144,7 @@ def reranker(
         return candidats + reste
 
     for resultat, note in zip(candidats, notes):
-        resultat["score_reranker"] = float(note)
+        resultat["score_reranker"] = _vers_float(note)
     for resultat in reste:
         resultat["score_reranker"] = None
 
