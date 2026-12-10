@@ -29,3 +29,5 @@ FORME_DOSAGE_INCONNUS = ("Forme ou dosage de {marque} non renseignés dans la ba
                          "une autre présentation ne peut pas être établie.")
 IDENTITE_NON_CONFIRMEE = ("Le passage [{doc_id}] ne mentionne pas clairement {marque} {dosage} : il n'est pas "
                           "retenu pour comparer ce produit.")
+PASSAGES_INSUFFISANTS = ("Les passages récupérés ne concernent pas ce produit ou ne sont pas admis pour cette "
+                       "question : je ne peux pas répondre à partir des sources disponibles.")

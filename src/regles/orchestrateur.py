@@ -1,16 +1,16 @@
-"""Orchestrateur : portée -> identité -> contexte -> LLM -> validation -> régénération -> réponse.
+"""Orchestrateur : portée -> identité -> pre-validation -> LLM -> post-validation -> réponse.
 
-Le LLM rédige la partie explicative ; le code impose les faits qu'il ne doit pas écrire
-(niveau d'interaction, mention « non listée », limites du contexte patient, sources), et
-valide la réponse avant affichage. Une réponse bloquante n'est jamais affichée : après une
-régénération, le système affiche un message fixe et les sources disponibles.
+Le LLM rédige la réponse à partir des passages admis. Le code impose les faits qu'il ne doit
+pas écrire (niveau d'interaction, mention « non listée », limites du contexte patient, sources)
+et vérifie la réponse avant affichage. Une réponse bloquante est régénérée au plus
+`max_regenerations` fois ; si elle échoue encore, elle n'est jamais affichée.
 """
 from dataclasses import dataclass, field
 
 from . import citations, identite, interactions, messages as m, portee as portee_mod
-from . import precedence, produit, statut, unites
-from .corpus import Passage  # noqa: F401  (type attendu pour `passages`)
+from . import precedence, prevalidation, produit, statut, unites
 from .resultat import AVERTISSEMENT, BLOQUANT
+from .texte import cle
 
 CONTRAINTES = (
     "\n\nContraintes Pharmeazor (appliquées par le système) :\n"
@@ -48,7 +48,7 @@ class Donnees:
 
 @dataclass
 class Reponse:
-    statut: str                       # ok | refus | clarification | inconnu | bloque
+    statut: str                       # ok | refus | clarification | inconnu | insuffisant | bloque
     texte: str
     constats: list = field(default_factory=list)
     avertissements: list = field(default_factory=list)
@@ -67,6 +67,10 @@ def _valider(texte, passages, ident, nature, etat_inter):
     medicament = ident.dci if (ident and ident.ok) else ""
     constats = []
     constats += citations.verifier_citations(texte, passages, medicament, nature)
+    constats += [
+        citations.Constat("R3", BLOQUANT, f"Information chiffrée non citée : « {phrase[:80]}… »")
+        for phrase in citations.affirmations_sans_citation(texte)
+    ]
     constats += unites.verifier_unites(texte, textes)
     constats += interactions.verifier_niveau(texte, etat_inter)
     constats += interactions.verifier_reassurance(texte)
@@ -94,7 +98,7 @@ def _lignes_sources(cites, passages):
 
 def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=None,
              nature="posologie", llm=None, constructeur=None):
-    """Répond à une question avec les règles. `passages` : {doc_id: Passage} récupérés."""
+    """Répond à une question. `passages` : {doc_id: Passage} renvoyés par le RAG."""
     if llm is None:
         from src.llm.client import chat
         llm = lambda msgs: chat(msgs, objet="pharmeazor-regles")  # noqa: E731
@@ -104,6 +108,9 @@ def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=N
     portee = portee_mod.classer(question)
     if portee.code == "refus":
         return Reponse("refus", m.REFUS_DECISION)
+
+    if autre_produit and nature == "posologie":
+        nature = "interaction"
 
     avertissements = []
     ident = None
@@ -118,28 +125,35 @@ def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=N
         if etat.message:
             avertissements.append(etat.message)
 
-    constats = []
+    ident2, etat_inter, bloc_interaction = None, None, ""
+    if autre_produit:
+        ident2 = identite.identifier(autre_produit, donnees.dico)
+        if not (ident and ident.ok):
+            return Reponse("clarification", m.PRODUIT_INCONNU.format(saisie=autre_produit))
+        if ident2.statut == "ambigu":
+            return Reponse("clarification", m.PRODUIT_AMBIGU.format(
+                saisie=autre_produit, candidats=", ".join(ident2.candidats)))
+        if ident2.statut == "inconnu":
+            return Reponse("inconnu", m.PRODUIT_INCONNU.format(saisie=autre_produit))
+        etat_inter = interactions.etat(ident.dci, ident2.dci, donnees.lignes)
+        bloc_interaction = _texte_interaction(etat_inter, ident.dci, ident2.dci)
+
+    # Pre-validation : seuls les passages admis (type de source, médicament) partent vers le LLM.
+    medicaments = [i.dci for i in (ident, ident2) if i and i.ok]
+    passages, constats = prevalidation.prevalider(passages, medicaments=medicaments, nature=nature)
+    if not passages:
+        return Reponse("insuffisant", m.PASSAGES_INSUFFISANTS, constats)
+
     if ident and ident.ok:
         constats += precedence.comparer("posologie maximale",
                                         precedence.valeurs_produit(list(passages.values()), ident))
-
-    bloc_interaction, etat_inter = "", None
-    if autre_produit:
-        ident2 = identite.identifier(autre_produit, donnees.dico)
-        if ident2.statut != "ok" or not (ident and ident.ok):
-            return Reponse("clarification", m.PRODUIT_AMBIGU.format(
-                saisie=autre_produit, candidats=", ".join(ident2.candidats)) if ident2.statut == "ambigu"
-                else m.PRODUIT_INCONNU.format(saisie=autre_produit))
-        etat_inter = interactions.etat(ident.dci, ident2.dci, donnees.lignes)
-        bloc_interaction = _texte_interaction(etat_inter, ident.dci, ident2.dci)
 
     messages = constructeur(question, _passages_prompt(passages))
     messages[0]["content"] += CONTRAINTES
     if portee.contexte_patient:
         messages[0]["content"] += CONTRAINTE_PATIENT
 
-    texte_llm, appels, dernieres = "", 0, []
-    bloque = True
+    texte_llm, appels, dernieres, bloque = "", 0, [], True
     for _ in range(donnees.max_regenerations + 1):
         texte_llm = llm(messages)
         appels += 1
@@ -153,12 +167,11 @@ def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=N
             {"role": "user", "content": f"Réponse non acceptable : {raisons}. Corrige-la en te limitant aux "
                                         "passages fournis, avec leurs identifiants, sans niveau d'interaction."}]
     constats += dernieres
-    sources_connues = list(passages.keys())
+
     if bloque:
         return Reponse("bloque", m.ECHEC_VERIFICATION, constats, avertissements, appels,
-                       _lignes_sources(sources_connues, passages))
+                       _lignes_sources(list(passages.keys()), passages))
 
-    # constats contient déjà les contrôles de la dernière tentative : une seule source, sans doublon
     avertissements += [c.message for c in constats if c.gravite == AVERTISSEMENT]
     avertissements = list(dict.fromkeys(avertissements))
     parties = []

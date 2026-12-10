@@ -4,6 +4,7 @@ import re
 from .resultat import BLOQUANT, Constat
 from .source_type import admis
 from .texte import cle, normaliser_texte
+from .unites import couples
 
 MARQUEUR = re.compile(r"\[([0-9a-f]{12})\]")
 
@@ -37,3 +38,16 @@ def verifier_citations(reponse, passages, medicament, nature):
                                     f"Le passage [{d}] (type {p.type_doc}) ne peut pas appuyer une affirmation de type « {nature} ».",
                                     (d,)))
     return constats
+
+
+def affirmations_sans_citation(reponse):
+    """Phrases de la réponse qui contiennent un nombre avec unité sans identifiant de passage.
+
+    Une affirmation chiffrée non citée est une information non soutenue : elle est bloquée.
+    """
+    sortie = []
+    for phrase in re.split(r"(?<=[.!?])\s+|\n+", str(reponse or "")):
+        phrase = phrase.strip()
+        if phrase and couples(phrase) and not MARQUEUR.search(phrase):
+            sortie.append(phrase)
+    return sortie

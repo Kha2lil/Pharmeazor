@@ -6,7 +6,6 @@ import argparse
 import csv
 import re
 from pathlib import Path
-from typing import Any
 
 from src.normalisation.matcher import charger, norm
 
@@ -27,6 +26,20 @@ COLONNES: list[str] = [
 _EXCLUDED_MED_VALUES = {
     "interactions (referentiel)",
 }
+
+_FORME_PATTERNS: list[tuple[re.Pattern[str], str]] = [
+    (re.compile(r"\bcomprim[ée]s?\b|\btablets?\b|\btabs?\b", re.I), "COMPRIME"),
+    (re.compile(r"\bg[ée]lules?\b|\bcapsules?\b|\bcaps?\b", re.I), "GELULE"),
+    (re.compile(r"\bsolution\s+injectable\b|\bpoudre\s+pour\s+solution\s+injectable\b|\binjection\b|\binjectable\b", re.I), "INJECTABLE"),
+    (re.compile(r"\bsolution\s+buvable\b|\bsuspension\s+buvable\b|\bsirop\b|\boral\s+solution\b|\boral\s+suspension\b", re.I), "SOLUTION BUVABLE"),
+    (re.compile(r"\bpoudre\s+pour\s+suspension\b|\bpoudre\s+pour\s+solution\b|\bsachets?\b", re.I), "POUDRE"),
+    (re.compile(r"\bsuppositoires?\b", re.I), "SUPPOSITOIRE"),
+    (re.compile(r"\bcollyre\b|\beye\s+drops?\b", re.I), "COLLYRE"),
+    (re.compile(r"\bcr[èe]me\b|\bcream\b", re.I), "CREME"),
+    (re.compile(r"\bpommade\b|\bointment\b", re.I), "POMMADE"),
+    (re.compile(r"\bgel\b", re.I), "GEL"),
+    (re.compile(r"\bpatch\b|\bdispositif\s+transdermique\b", re.I), "PATCH"),
+]
 
 
 def _find_base_dictionary() -> Path | None:
@@ -66,6 +79,14 @@ def _extract_dosage_hint(brand_text: str) -> str:
     return re.sub(r"\s+", "", m.group(1)).upper()
 
 
+def _extract_forme_hint(brand_text: str) -> str:
+    """Extrait la forme pharmaceutique explicite presente dans le libelle brut si visible."""
+    for pattern, label in _FORME_PATTERNS:
+        if pattern.search(brand_text):
+            return label
+    return ""
+
+
 def build_dictionary(
     base_dico_path: Path | None = None,
     documents_csv_path: Path | None = None,
@@ -90,6 +111,9 @@ def build_dictionary(
             dedup_key = (alias_norm, dci_norm)
             if dedup_key in seen_aliases:
                 continue
+            # Enrichir la forme si absente dans l'existant mais visible dans l'alias
+            if row["type"] == "marque" and not row["forme"]:
+                row["forme"] = _extract_forme_hint(row["alias"])
             seen_aliases.add(dedup_key)
             rows.append(row)
             if row["type"] == "dci" or dci_norm not in dci_meta:
@@ -122,7 +146,7 @@ def build_dictionary(
 
                 seen_aliases.add(dedup_key)
                 statut_algerie = (doc_row.get("dci_present_algerie") or "").strip()
-                statut_val = f"algerie:{statut_algerie}" if statut_algerie else "observe_documents"
+                statut_val = f"algerie:{statut_algerie}" if statut_algerie else "algerie:a_verifier"
                 rows.append(
                     {
                         "alias": brand_raw,
@@ -132,7 +156,7 @@ def build_dictionary(
                         "classe": meta["classe"],
                         "classe_thesaurus": meta["classe_thesaurus"],
                         "statut": statut_val,
-                        "forme": "",
+                        "forme": _extract_forme_hint(brand_raw),
                         "dosage": _extract_dosage_hint(brand_raw),
                         "marque": brand_raw,
                     }
