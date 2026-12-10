@@ -1,8 +1,8 @@
 {
-  "lignes_dictionnaire": 1719,
+  "lignes_dictionnaire": 2006,
   "lignes_dictionnaire_par_type": {
     "dci": 40,
-    "marque": 1679
+    "marque": 1966
   },
   "documents": 2960,
   "documents_par_source": {
@@ -16,41 +16,42 @@
     "afmps_notice": 69,
     "afmps_dhpc": 6
   },
-  "noeuds_total": 1762,
+  "noeuds_total": 2049,
   "noeuds_par_type": {
     "DCI": 40,
     "Classe": 3,
     "CodeATC": 40,
-    "Marque": 1679
+    "Marque": 1966
   },
-  "aretes_total": 1759,
+  "aretes_total": 2046,
   "aretes_par_type": {
     "APPARTIENT_A_CLASSE": 40,
     "A_CODE_ATC": 40,
-    "MARQUE_DE_DCI": 1679
+    "MARQUE_DE_DCI": 1966
   },
-  "marques_distinctes": 1679,
+  "marques_distinctes": 1966,
   "dci_distinctes": 40,
   "classes_distinctes": 3,
   "dci_avec_classe_thesaurus": 22,
   "dci_sans_classe_thesaurus": 18,
   "codes_atc_distincts": 40,
-  "marques_par_dci_min": 4,
-  "marques_par_dci_max": 143,
-  "marques_par_dci_mediane": 33.0,
-  "marques_avec_document": 742,
-  "relations_avec_document": 742,
-  "marques_sans_forme": 690,
-  "marques_sans_dosage": 499,
+  "marques_par_dci_min": 10,
+  "marques_par_dci_max": 154,
+  "marques_par_dci_mediane": 39.5,
+  "marques_avec_document": 1045,
+  "relations_avec_document": 1045,
+  "marques_sans_forme": 726,
+  "marques_sans_dosage": 697,
   "statut_nomenclature": {
     "active": 469,
     "non_renouvele": 155,
     "retire": 365,
-    "(vide)": 690
+    "(vide)": 977
   },
   "presence_algerie_documents": {
     "(vide)": 989,
-    "oui": 683,
-    "non": 7
+    "oui": 870,
+    "non": 18,
+    "a_verifier": 89
   }
 }

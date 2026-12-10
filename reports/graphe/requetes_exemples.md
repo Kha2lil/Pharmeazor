@@ -5,7 +5,7 @@ Résultats produits par `python -m src.graphe.requetes` sur le graphe construit.
 ## Requête 1 — Toutes les marques d'une DCI : paracétamol
 
 ```
-137 marques ; premières : ACETADOL, ALGIMOL, ALGIMOL ENFANT, ALGIMOL-PEDIATRIQUE, ALPHAMOL, ANTALGAN, ANTAMOL, ANTIDOL, ASITAMOL, CETALGINE … (+127)
+152 marques ; premières : ACETADOL, ACETAMINOPHEN EXTRA STRENGTH (ACETAMINOPHEN) TABLET [BI, ACETAMINOPHEN SOLUTION [PAI HOLDINGS, LLC DBA PAI PHARMA], ACETAMINOPHEN TABLET, FILM COATED [RUGBY LABORATORIES], ALGIMOL, ALGIMOL ENFANT, ALGIMOL-PEDIATRIQUE, ALPHAMOL, ANTALGAN, ANTAMOL … (+142)
 ```
 
 ## Requête 2 — Profil complet d'une marque : DOLI-BIEN
@@ -27,5 +27,5 @@ Résultats produits par `python -m src.graphe.requetes` sur le graphe construit.
 ## Requête 3 — Équivalents de DOLI-BIEN (même DCI, forme, dosage)
 
 ```
-10 équivalents : ANTALGAN, DOLICRANE, DOLYC, GEMAL, PACET, PARACETAL, PARACETAMOL IVAL, PARACETAMOL PHYSIOPHARM, PARALGAN, ROSADOL
+13 équivalents : ANTALGAN, DOLICRANE, DOLYC, GEMAL, PACET, PARACETAL, PARACETAMOL IVAL, PARACETAMOL PHYSIOPHARM, PARALGAN, Paracetamol AB 500 mg comprimés, Paracetamol EG 500 mg comprimés pelliculés, Paracetamol Sandoz 500 mg comprimés, ROSADOL
 ```
