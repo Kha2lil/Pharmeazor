@@ -1,0 +1,157 @@
+[
+  {
+    "titre": "Chaîne 1 : Interaction entre deux marques commerciales (3 sauts)",
+    "question": "Y a-t-il une interaction entre les spécialités « BIPROTENS » et « AMLIBON » ?",
+    "succes": true,
+    "etapes": [
+      {
+        "numero": 1,
+        "action": "Identification DCI 1",
+        "depart": "BIPROTENS",
+        "relation": "MARQUE_DE_DCI",
+        "arrivee": "bisoprolol"
+      },
+      {
+        "numero": 2,
+        "action": "Identification DCI 2",
+        "depart": "AMLIBON",
+        "relation": "MARQUE_DE_DCI",
+        "arrivee": "amlodipine"
+      },
+      {
+        "numero": 3,
+        "action": "Vérification Thésaurus",
+        "depart": "bisoprolol + amlodipine",
+        "relation": "INTERAGIT_AVEC",
+        "arrivee": "À prendre en compte"
+      }
+    ],
+    "reponse_finale": "Oui : niveau « À prendre en compte » entre bisoprolol (BIPROTENS) et amlodipine (AMLIBON).",
+    "details": {
+      "dci_a": "bisoprolol",
+      "dci_b": "amlodipine",
+      "trouvee": true,
+      "niveau": "À prendre en compte"
+    }
+  },
+  {
+    "titre": "Chaîne 2 : Substitution générique + contrôle d'interaction (4 sauts)",
+    "question": "Quels équivalents de « CLOFENAL » existent en Algérie et sont-ils compatibles avec « spironolactone » ?",
+    "succes": true,
+    "etapes": [
+      {
+        "numero": 1,
+        "action": "Extraction DCI et forme",
+        "depart": "CLOFENAL",
+        "relation": "MARQUE_DE_DCI",
+        "arrivee": "diclofénac (SOLUTION INJECTABLE IM 25MG/ML (75MG/3ML))"
+      },
+      {
+        "numero": 2,
+        "action": "Recherche équivalents actifs",
+        "depart": "diclofénac",
+        "relation": "EQUIVALENT_DE",
+        "arrivee": "2 spécialité(s) active(s)"
+      },
+      {
+        "numero": 3,
+        "action": "Classe du traitement associé",
+        "depart": "spironolactone",
+        "relation": "APPARTIENT_A_CLASSE",
+        "arrivee": "Antihypertenseurs"
+      },
+      {
+        "numero": 4,
+        "action": "Contrôle croisé",
+        "depart": "diclofénac + spironolactone",
+        "relation": "CONTROLE_INTERACTION",
+        "arrivee": "Précaution d'emploi"
+      }
+    ],
+    "reponse_finale": "Équivalents actifs : DICLOTHERA, VOLTAFENE. Statut avec spironolactone : Précaution d'emploi.",
+    "details": {
+      "equivalents_actifs": [
+        "DICLOTHERA",
+        "VOLTAFENE"
+      ],
+      "interaction": "Précaution d'emploi"
+    }
+  },
+  {
+    "titre": "Chaîne 3 : Exploration d'interaction par classe thérapeutique (3 sauts)",
+    "question": "Un patient sous « CLOFENAL » risque-t-il une interaction avec la classe « Antihypertenseurs » ?",
+    "succes": true,
+    "etapes": [
+      {
+        "numero": 1,
+        "action": "DCI du traitement actuel",
+        "depart": "CLOFENAL",
+        "relation": "MARQUE_DE_DCI",
+        "arrivee": "diclofénac"
+      },
+      {
+        "numero": 2,
+        "action": "Expansion de la classe",
+        "depart": "Antihypertenseurs",
+        "relation": "APPARTIENT_A_CLASSE (entrant)",
+        "arrivee": "14 DCI"
+      },
+      {
+        "numero": 3,
+        "action": "Croisement systématique",
+        "depart": "diclofénac x 14 DCI",
+        "relation": "INTERAGIT_AVEC",
+        "arrivee": "3 alerte(s)"
+      }
+    ],
+    "reponse_finale": "3 interaction(s) détectée(s) entre diclofénac et la classe Antihypertenseurs : hydrochlorothiazide (Précaution d'emploi), indapamide (Précaution d'emploi), spironolactone (Précaution d'emploi).",
+    "details": {
+      "dci_patient": "diclofénac",
+      "alertes": [
+        "hydrochlorothiazide (Précaution d'emploi)",
+        "indapamide (Précaution d'emploi)",
+        "spironolactone (Précaution d'emploi)"
+      ]
+    }
+  },
+  {
+    "titre": "Chaîne 4 : Recherche d'alternatives pharmacologiques (ATC) sûres (4 sauts)",
+    "question": "Quelles alternatives de même famille ATC que « ibuprofène » n'ont pas d'interaction connue avec « hydrochlorothiazide » ?",
+    "succes": true,
+    "etapes": [
+      {
+        "numero": 1,
+        "action": "Extraction famille ATC",
+        "depart": "ibuprofène",
+        "relation": "A_CODE_ATC",
+        "arrivee": "M01AE01 (famille M01A)"
+      },
+      {
+        "numero": 2,
+        "action": "DCI de même famille ATC",
+        "depart": "M01A",
+        "relation": "MEME_FAMILLE_ATC",
+        "arrivee": "6 DCI candidates"
+      },
+      {
+        "numero": 3,
+        "action": "Filtrage des interactions",
+        "depart": "Candidates vs hydrochlorothiazide",
+        "relation": "FILTRE_INTERACTION",
+        "arrivee": "0 sûre(s) / 6 écartée(s)"
+      }
+    ],
+    "reponse_finale": "Alternatives ATC (M01A) sans interaction répertoriée avec hydrochlorothiazide : aucune. Écartées : célécoxib (Précaution d'emploi), diclofénac (Précaution d'emploi), kétoprofène (Précaution d'emploi), méloxicam (Précaution d'emploi).",
+    "details": {
+      "alternatives_sures": [],
+      "ecartees": [
+        "célécoxib (Précaution d'emploi)",
+        "diclofénac (Précaution d'emploi)",
+        "kétoprofène (Précaution d'emploi)",
+        "méloxicam (Précaution d'emploi)",
+        "naproxène (Précaution d'emploi)",
+        "piroxicam (Précaution d'emploi)"
+      ]
+    }
+  }
+]
