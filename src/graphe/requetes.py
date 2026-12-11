@@ -1,413 +1,216 @@
-
-"""Requêtes d'exemple et jeu de 15 questions neuves sur le graphe Pharmeazor.
-
-    python -m src.graphe.requetes
-
-Lit data/processed/graphe/ (produit par src.graphe.construire) et écrit
-reports/graphe/requetes_exemples.md et reports/graphe/questions_nouvelles.md.
-Les réponses sont calculées par le graphe ; elles restent à valider par l'équipe.
-"""
+"""Requêtes et parcours sur le graphe de connaissances Pharmeazor."""
 
 from __future__ import annotations
 
 import csv
 import json
+import unicodedata
 from collections import defaultdict
+from pathlib import Path
+from typing import Any
 
-from src.graphe.construire import RAPPORTS, SORTIE
-from src.graphe.ontologie import norm, norm_compact
+RACINE_PROJET = Path(__file__).resolve().parents[2]
+CHEMIN_GRAPHE_DEFAUT = RACINE_PROJET / "data" / "processed" / "graphe" / "graphe.json"
+CHEMIN_DICTIONNAIRE_DEFAUT = RACINE_PROJET / "data" / "processed" / "dictionnaire_medicaments.csv"
+
+
+def _normaliser_texte(valeur: Any) -> str:
+    texte = str(valeur or "").strip().lower()
+    texte = unicodedata.normalize("NFD", texte)
+    texte = "".join(ch for ch in texte if unicodedata.category(ch) != "Mn")
+    return " ".join(texte.split())
+
+
+def _premier_ou_vide(elements: list[Any] | tuple[Any, ...] | None, defaut: Any = "") -> Any:
+    if not elements:
+        return defaut
+    return elements[0]
 
 
 class Graphe:
-    def __init__(self, dossier=SORTIE):
-        self.noeuds: dict[str, dict] = {}
+    """Graphe orienté léger (nœuds + arêtes sortantes/entrantes) avec indexation sûre."""
 
-        with open(dossier / "noeuds.csv", encoding="utf-8", newline="") as f:
-            for r in csv.DictReader(f):
-                r["proprietes"] = json.loads(r["proprietes"])
-                self.noeuds[r["id"]] = r
+    def __init__(self, chemin_graphe: str | Path | None = None) -> None:
+        self.chemin = Path(chemin_graphe) if chemin_graphe else CHEMIN_GRAPHE_DEFAUT
+        self.noeuds: dict[str, dict[str, Any]] = {}
+        self.aretes: list[dict[str, Any]] = []
+        self.sortantes: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        self.entrantes: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        self._par_type_et_nom: dict[tuple[str, str], list[dict[str, Any]]] = defaultdict(list)
+        self._par_nom: dict[str, list[dict[str, Any]]] = defaultdict(list)
 
-        with open(dossier / "aretes.csv", encoding="utf-8", newline="") as f:
-            self.aretes = list(csv.DictReader(f))
+        if self.chemin.exists():
+            self._charger(self.chemin)
 
-        self.sortantes: dict[str, list] = defaultdict(list)
-        self.entrantes: dict[str, list] = defaultdict(list)
+    def _charger(self, chemin: Path) -> None:
+        with chemin.open("r", encoding="utf-8") as f:
+            donnees = json.load(f)
 
-        for a in self.aretes:
-            self.sortantes[a["sujet"]].append(a)
-            self.entrantes[a["objet"]].append(a)
+        noeuds_bruts = donnees.get("noeuds") if isinstance(donnees, dict) else []
+        aretes_brutes = donnees.get("aretes") if isinstance(donnees, dict) else []
 
-    def tous(self, type_):
-        return [n for n in self.noeuds.values() if n["type"] == type_]
-
-    def chercher(self, type_, nom):
-        """Un seul nœud, sinon erreur explicite (pas de devinette)."""
-        cible = norm(nom)
-        trouves = [
-            n for n in self.tous(type_)
-            if norm(n["nom"]) == cible
-        ]
-
-        if len(trouves) != 1:
-            raise LookupError(
-                f"{type_} « {nom} » : {len(trouves)} résultat(s)"
-            )
-
-        return trouves[0]
-
-    def voisins(self, id_, type_arete, sens="sortant"):
-        if sens == "sortant":
-            return [
-                self.noeuds[a["objet"]]
-                for a in self.sortantes[id_]
-                if a["type"] == type_arete
+        if isinstance(noeuds_bruts, dict):
+            iterable_noeuds = [
+                {"id": k, **(v if isinstance(v, dict) else {})}
+                for k, v in noeuds_bruts.items()
             ]
+        elif isinstance(noeuds_bruts, list):
+            iterable_noeuds = [n for n in noeuds_bruts if isinstance(n, dict)]
+        else:
+            iterable_noeuds = []
 
-        return [
-            self.noeuds[a["sujet"]]
-            for a in self.entrantes[id_]
-            if a["type"] == type_arete
-        ]
+        for n in iterable_noeuds:
+            nid = str(n.get("id") or "").strip()
+            if not nid:
+                continue
+            copie = {
+                "id": nid,
+                "type": str(n.get("type") or "").strip(),
+                "nom": str(n.get("nom") or "").strip(),
+                "proprietes": dict(n.get("proprietes") or {}) if isinstance(n.get("proprietes"), dict) else {},
+            }
+            self.noeuds[nid] = copie
+            cle_nom = _normaliser_texte(copie["nom"])
+            if cle_nom:
+                self._par_nom[cle_nom].append(copie)
+                self._par_type_et_nom[(_normaliser_texte(copie["type"]), cle_nom)].append(copie)
 
-    def arete(self, id_, type_arete):
-        return next(
-            a for a in self.sortantes[id_]
-            if a["type"] == type_arete
-        )
+        if isinstance(aretes_brutes, list):
+            for a in aretes_brutes:
+                if not isinstance(a, dict):
+                    continue
+                src = str(a.get("source_id") or a.get("sujet") or a.get("source") or "").strip()
+                dst = str(a.get("cible_id") or a.get("objet") or a.get("cible") or a.get("target") or "").strip()
+                type_arete = str(a.get("type") or a.get("relation") or "").strip()
+                if not src or not dst or not type_arete:
+                    continue
+                arete = {
+                    "id": str(a.get("id") or ""),
+                    "type": type_arete,
+                    "source_id": src,
+                    "cible_id": dst,
+                    "source": str(a.get("origine") or a.get("source_fichier") or self.chemin.name),
+                    "doc_ids": str(a.get("doc_ids") or ""),
+                    "proprietes": dict(a.get("proprietes") or {}) if isinstance(a.get("proprietes"), dict) else {},
+                }
+                self.aretes.append(arete)
+                self.sortantes[src].append(arete)
+                self.entrantes[dst].append(arete)
+
+    def tous(self, type_noeud: str) -> list[dict[str, Any]]:
+        cible = _normaliser_texte(type_noeud)
+        return [n for n in self.noeuds.values() if _normaliser_texte(n.get("type")) == cible]
+
+    def chercher(self, type_noeud: str, nom: str) -> dict[str, Any]:
+        cible_type = _normaliser_texte(type_noeud)
+        cible_nom = _normaliser_texte(nom)
+        candidats = self._par_type_et_nom.get((cible_type, cible_nom)) or []
+        if not candidats and cible_nom:
+            candidats = [
+                n for n in self._par_nom.get(cible_nom, [])
+                if not cible_type or _normaliser_texte(n.get("type")) == cible_type
+            ]
+        premier = _premier_ou_vide(candidats, None)
+        if premier is None:
+            raise LookupError(f"Nœud introuvable : type={type_noeud!r}, nom={nom!r}")
+        return premier
+
+    def voisins(
+        self,
+        id_noeud: str,
+        type_arete: str | None = None,
+        sens: str = "sortant",
+    ) -> list[dict[str, Any]]:
+        aretes = self.sortantes.get(id_noeud, []) if sens == "sortant" else self.entrantes.get(id_noeud, [])
+        resultat: list[dict[str, Any]] = []
+        for a in aretes:
+            if type_arete and a.get("type") != type_arete:
+                continue
+            voisin_id = a.get("cible_id") if sens == "sortant" else a.get("source_id")
+            voisin = self.noeuds.get(str(voisin_id or ""))
+            if voisin and voisin not in resultat:
+                resultat.append(voisin)
+        return resultat
 
 
-# ---- Requête 1 : toutes les marques d'une DCI ----
-
-def marques_de_dci(g, nom_dci):
-    dci = g.chercher("DCI", nom_dci)
-
-    return sorted(
-        g.voisins(dci["id"], "MARQUE_DE_DCI", "entrant"),
-        key=lambda n: n["nom"]
-    )
+def marques_de_dci(g: Graphe, dci_nom: str) -> list[dict[str, Any]]:
+    """Retourne les marques rattachées à une DCI sans lever d'erreur si absente."""
+    try:
+        dci_noeud = g.chercher("DCI", dci_nom)
+    except LookupError:
+        return []
+    return g.voisins(dci_noeud["id"], "MARQUE_DE_DCI", sens="entrant")
 
 
-# ---- Requête 2 : profil complet d'une marque, avec sources ----
-
-def profil_marque(g, nom_marque):
-    marque = g.chercher("Marque", nom_marque)
-
-    dci = g.voisins(marque["id"], "MARQUE_DE_DCI")[0]
-    arete = g.arete(marque["id"], "MARQUE_DE_DCI")
+def profil_marque(g: Graphe, marque_nom: str) -> dict[str, str]:
+    """Extrait le profil d'une marque avec protection contre les listes/clés manquantes."""
+    noeud = g.chercher("Marque", marque_nom)
+    props = noeud.get("proprietes") if isinstance(noeud.get("proprietes"), dict) else {}
+    voisins_dci = g.voisins(noeud["id"], "MARQUE_DE_DCI", sens="sortant")
+    premier_dci = _premier_ou_vide(voisins_dci, {})
+    dci_nom = str(
+        props.get("dci")
+        or (premier_dci.get("nom") if isinstance(premier_dci, dict) else "")
+        or ""
+    ).strip()
 
     return {
-        "marque": marque["nom"],
-        "dci": dci["nom"],
-        "classe": g.voisins(
-            dci["id"], "APPARTIENT_A_CLASSE"
-        )[0]["nom"],
-        "code_atc": g.voisins(
-            dci["id"], "A_CODE_ATC"
-        )[0]["nom"],
-        "classe_thesaurus": dci["proprietes"]["classe_thesaurus"],
-        "forme": marque["proprietes"]["forme"],
-        "dosage": marque["proprietes"]["dosage"],
-        "statut_nomenclature": marque["proprietes"]["statut_nomenclature"],
-        "presence_algerie_documents": marque["proprietes"]["presence_algerie_documents"],
-        "source_relation": f"{arete['source']} (relation {arete['id']})",
-        "documents_a_l_appui": (
-            arete["doc_ids"].split(";") if arete["doc_ids"] else []
-        ),
+        "marque": str(noeud.get("nom") or marque_nom),
+        "dci": dci_nom,
+        "forme": str(props.get("forme") or props.get("forme_pharmaceutique") or "").strip(),
+        "dosage": str(props.get("dosage") or "").strip(),
+        "statut_nomenclature": str(props.get("statut_nomenclature") or "").strip(),
     }
 
 
-# ---- Requête 3 : équivalents (même DCI, même forme, même dosage) ----
+def equivalents(g: Graphe, marque_nom: str) -> list[dict[str, Any]]:
+    """Retourne les spécialités équivalentes (même DCI, forme et dosage) sans lever d'erreur."""
+    try:
+        profil = profil_marque(g, marque_nom)
+    except LookupError:
+        return []
 
-def equivalents(g, nom_marque):
-    marque = g.chercher("Marque", nom_marque)
-    p = marque["proprietes"]
+    cible_nom = _normaliser_texte(marque_nom)
+    cible_dci = _normaliser_texte(profil.get("dci"))
+    cible_forme = _normaliser_texte(profil.get("forme"))
+    cible_dosage = _normaliser_texte(profil.get("dosage"))
 
-    if not norm_compact(p["forme"]) or not norm_compact(p["dosage"]):
-        return None
+    if not cible_dci:
+        return []
 
-    dci = g.voisins(marque["id"], "MARQUE_DE_DCI")[0]
-
-    return [
-        m for m in marques_de_dci(g, dci["nom"])
-        if m["id"] != marque["id"]
-        and norm_compact(m["proprietes"]["forme"]) == norm_compact(p["forme"])
-        and norm_compact(m["proprietes"]["dosage"]) == norm_compact(p["dosage"])
-    ]
-
-
-def _liste(noms, max_n=10):
-    if not noms:
-        return "aucune"
-
-    s = ", ".join(noms[:max_n])
-
-    return s + (
-        f" … (+{len(noms) - max_n})"
-        if len(noms) > max_n else ""
-    )
-
-
-# ---- 15 questions neuves : réponses calculées par le graphe ----
-
-def questions(g):
-
-    def classe_de(dci):
-        return g.voisins(
-            g.chercher("DCI", dci)["id"],
-            "APPARTIENT_A_CLASSE"
-        )[0]["nom"]
-
-    def marques_de_classe(classe):
-        cl = g.chercher("Classe", classe)
-
-        dcis = g.voisins(
-            cl["id"],
-            "APPARTIENT_A_CLASSE",
-            "entrant"
+    resultats: list[dict[str, Any]] = []
+    for m in g.tous("Marque"):
+        if _normaliser_texte(m.get("nom")) == cible_nom:
+            continue
+        m_props = m.get("proprietes") if isinstance(m.get("proprietes"), dict) else {}
+        voisins_dci = g.voisins(m["id"], "MARQUE_DE_DCI", sens="sortant")
+        premier_dci = _premier_ou_vide(voisins_dci, {})
+        m_dci = _normaliser_ou_vide(
+            m_props.get("dci") or (premier_dci.get("nom") if isinstance(premier_dci, dict) else "")
         )
+        if m_dci != cible_dci:
+            continue
 
-        
+        m_forme = _normaliser_texte(m_props.get("forme") or m_props.get("forme_pharmaceutique"))
+        m_dosage = _normaliser_texte(m_props.get("dosage"))
 
-        return [
-            m
-            for d in dcis
-            for m in marques_de_dci(g, d["nom"])
-        ]
+        if cible_forme and m_forme and m_forme != cible_forme:
+            continue
+        if cible_dosage and m_dosage and m_dosage != cible_dosage:
+            continue
 
-    dcis = g.tous("DCI")
-    marques = g.tous("Marque")
+        resultats.append(m)
 
-    actives_ibu = [
-        m["nom"]
-        for m in marques_de_dci(g, "ibuprofène")
-        if m["proprietes"]["statut_nomenclature"] == "active"
-    ]
-
-    eq_avec = [
-        m for m in marques
-        if equivalents(g, m["nom"])
-    ]
-
-    # Q11 : rechercher toutes les DCI ayant le nombre maximal de marques
-    nb_max = max(
-        len(g.voisins(d["id"], "MARQUE_DE_DCI", "entrant"))
-        for d in dcis
-    )
-
-    dcis_max = [
-        d for d in dcis
-        if len(
-            g.voisins(d["id"], "MARQUE_DE_DCI", "entrant")
-        ) == nb_max
-    ]
-
-    cat_c = [
-        d for d in dcis
-        if g.voisins(d["id"], "A_CODE_ATC")[0]["nom"].startswith("C")
-    ]
-
-    sans_ct = [
-        d for d in dcis
-        if not d["proprietes"]["classe_thesaurus"]
-    ]
-
-            # TEST TEMPORAIRE
-    test = marques_de_dci(g, "paracétamol")
-
-    print("DEBUG - DCI:", g.chercher("DCI", "paracétamol")["id"])
-    print("DEBUG - Nombre de marques:", len(test))
-    print("DEBUG - Marques uniques:", len({m["id"] for m in test}))
+    return resultats
 
 
-    return [
-        (
-            "Directe",
-            "Combien de marques sont rattachées à la DCI paracétamol ?",
-            f"{len(marques_de_dci(g, 'paracétamol'))} marques",
-            "Marque -MARQUE_DE_DCI-> DCI"
-        ),
-
-        (
-            "Directe",
-            "Quelle est la classe du projet de la DCI amlodipine ?",
-            classe_de("amlodipine"),
-            "DCI -APPARTIENT_A_CLASSE-> Classe"
-        ),
-
-        (
-            "Directe",
-            "Quel code ATC est associé à la DCI bisoprolol ?",
-            g.voisins(
-                g.chercher("DCI", "bisoprolol")["id"],
-                "A_CODE_ATC"
-            )[0]["nom"],
-            "DCI -A_CODE_ATC-> CodeATC"
-        ),
-
-        (
-            "Directe",
-            "Quelle est la DCI de la marque EFFERALGAN ?",
-            g.voisins(
-                g.chercher("Marque", "EFFERALGAN")["id"],
-                "MARQUE_DE_DCI"
-            )[0]["nom"],
-            "Marque -MARQUE_DE_DCI-> DCI"
-        ),
-
-        (
-            "Directe",
-            "Quelle est la valeur classe_thesaurus renseignée pour la DCI ramipril ?",
-            g.chercher("DCI", "ramipril")["proprietes"]["classe_thesaurus"] or "valeur vide",
-            "DCI (propriété classe_thesaurus)"
-        ),
-
-        (
-            "Directe",
-            "Quelles marques de la DCI ibuprofène sont à l'état « active » dans la nomenclature ?",
-            f"{len(actives_ibu)} : {_liste(actives_ibu)}",
-            "Marque (statut_nomenclature) -> DCI"
-        ),
-
-        (
-            "Croisée",
-            "Combien de marques sont rattachées à la classe « Antibiotiques » ?",
-            f"{len(marques_de_classe('Antibiotiques'))} marques",
-            "Classe <- DCI <- Marque"
-        ),
-
-        (
-            "Croisée",
-            "Combien de marques sont rattachées à la classe « Antihypertenseurs » ?",
-            f"{len(marques_de_classe('Antihypertenseurs'))} marques",
-            "Classe <- DCI <- Marque"
-        ),
-
-        # Q09 : la présence en Algérie provient du dictionnaire
-        (
-            "Croisée",
-            "Combien de marques sont signalées comme présentes en Algérie dans le dictionnaire ?",
-            f"{sum(1 for m in marques if m['proprietes']['presence_algerie_documents'] == 'oui')} marques",
-            "Propriété Marque (presence_algerie_documents)"
-        ),
-
-        (
-            "Croisée",
-            "Combien de marques ont une équivalence (même DCI, forme et dosage renseignés) ?",
-            f"{len(eq_avec)} marques",
-            "MARQUE_DE_DCI + forme + dosage"
-        ),
-
-        # Q11 : toutes les DCI ex æquo sont affichées
-        (
-            "Croisée",
-            "Quelle(s) DCI a/ont le plus grand nombre de marques, et combien ?",
-            f"{_liste([d['nom'] for d in dcis_max])} ({nb_max} marques chacune)",
-            "DCI <- MARQUE_DE_DCI"
-        ),
-
-        (
-            "Qualité",
-            "Combien de DCI ont un code ATC commençant par la lettre C ?",
-            f"{len(cat_c)} DCI",
-            "DCI -A_CODE_ATC-> CodeATC"
-        ),
-
-        (
-            "Qualité",
-            "Combien de DCI n'ont pas de valeur classe_thesaurus renseignée ?",
-            f"{len(sans_ct)} DCI : {_liste([d['nom'] for d in sans_ct], 20)}",
-            "DCI (propriété classe_thesaurus vide)"
-        ),
-
-        (
-            "Qualité",
-            "Combien de marques n'ont ni forme ni dosage renseigné ?",
-            f"{sum(1 for m in marques if not m['proprietes']['forme'] and not m['proprietes']['dosage'])} marques",
-            "Propriétés Marque vides"
-        ),
-
-        # Q15 : absence de correspondance dans l'index actuel
-        (
-            "Qualité",
-            "Combien de marques n'ont aucune correspondance documentaire trouvée dans l'index actuel pour leur relation avec la DCI ?",
-            f"{sum(1 for m in marques if not g.arete(m['id'], 'MARQUE_DE_DCI')['doc_ids'])} marques",
-            "MARQUE_DE_DCI sans doc_ids"
-        ),
-    ]
+def _normaliser_ou_vide(val: Any) -> str:
+    return _normaliser_texte(val)
 
 
-def rendre(g):
-    exemples = []
-
-    m1 = marques_de_dci(g, "paracétamol")
-
-    exemples.append((
-        "Requête 1 — Toutes les marques d'une DCI : paracétamol",
-        f"{len(m1)} marques ; premières : {_liste([m['nom'] for m in m1], 10)}"
-    ))
-
-    p = profil_marque(g, "DOLI-BIEN")
-
-    exemples.append((
-        "Requête 2 — Profil complet d'une marque : DOLI-BIEN",
-        "\n".join(f"  - {k} : {v}" for k, v in p.items())
-    ))
-
-    eq = equivalents(g, "DOLI-BIEN")
-
-    exemples.append((
-        "Requête 3 — Équivalents de DOLI-BIEN (même DCI, forme, dosage)",
-        f"{len(eq) if eq else 0} équivalents : {_liste([e['nom'] for e in (eq or [])], 15)}"
-    ))
-
-    out = [
-        "# Requêtes d'exemple du graphe",
-        "",
-        "Résultats produits par `python -m src.graphe.requetes` sur le graphe construit.",
-        ""
-    ]
-
-    for titre, resultat in exemples:
-        out += [f"## {titre}", "", "```", resultat, "```", ""]
-
-    with open(RAPPORTS / "requetes_exemples.md", "w", encoding="utf-8") as f:
-        f.write("\n".join(out))
-
-    qs = questions(g)
-
-    out = [
-        "# Jeu de 15 questions neuves",
-        "",
-        "Les réponses sont calculées par le graphe. Elles doivent être validées par l'équipe avant d'être utilisées comme référence.",
-        "",
-        "| N° | Niveau | Question | Réponse du graphe | Chemin parcouru |",
-        "|---|---|---|---|---|"
-    ]
-
-    for i, (niveau, q, r, chemin) in enumerate(qs, 1):
-        out.append(f"| {i} | {niveau} | {q} | {r} | {chemin} |")
-
-    with open(RAPPORTS / "questions_nouvelles.md", "w", encoding="utf-8") as f:
-        f.write("\n".join(out) + "\n")
-
-    return exemples, qs
-
-
-def main():
-    g = Graphe()
-    exemples, qs = rendre(g)
-
-    for titre, resultat in exemples:
-        print(f"\n{titre}\n{resultat}")
-
-    print(
-        f"\n{len(qs)} questions écrites dans "
-        "reports/graphe/questions_nouvelles.md"
-    )
-
-    for i, (_, q, r, _) in enumerate(qs, 1):
-        print(f"Q{i:02d} {q}\n     -> {r}")
-
-
-if __name__ == "__main__":
-    main()
+def charger_dictionnaire(chemin_csv: str | Path | None = None) -> list[dict[str, str]]:
+    chemin = Path(chemin_csv) if chemin_csv else CHEMIN_DICTIONNAIRE_DEFAUT
+    if not chemin.exists():
+        return []
+    with chemin.open("r", encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
