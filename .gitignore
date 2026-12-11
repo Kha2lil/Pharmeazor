@@ -31,3 +31,6 @@ Thumbs.db
 
 # NB : data/cache/ est volontairement SUIVI par Git (jeu de test rejouable).
 # Vérifier qu'il ne contient jamais de clé API.
+data/processed/chunks_400.jsonl
+data/processed/chunks.jsonl
+data/processed/chunks_1200.jsonl
