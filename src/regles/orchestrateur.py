@@ -1,20 +1,23 @@
 """Orchestrateur : portée -> identité -> pre-validation -> LLM -> post-validation -> réponse.
 
 Le LLM rédige la réponse à partir des passages admis. Le code impose les faits qu'il ne doit
-pas écrire (niveau d'interaction, mention « non listée », limites du contexte patient, sources)
-et vérifie la réponse avant affichage. Une réponse bloquante est régénérée au plus
-`max_regenerations` fois ; si elle échoue encore, elle n'est jamais affichée.
+pas écrire (niveau d'interaction, mention « non listée », limites du contexte patient, sources,
+équivalents enregistrés en Algérie) et vérifie la réponse avant affichage.
 """
 from dataclasses import dataclass, field
+from pathlib import Path
+import re
 
-from . import citations, identite, interactions, messages as m, portee as portee_mod
+from . import citations, equivalents as eq_mod, identite, interactions, messages as m, portee as portee_mod
 from . import precedence, prevalidation, produit, statut, unites
 from .resultat import AVERTISSEMENT, BLOQUANT
 from .texte import cle
 
 CONTRAINTES = (
     "\n\nContraintes Pharmeazor (appliquées par le système) :\n"
-    "- Cite chaque affirmation avec son identifiant [doc_id] parmi les passages fournis.\n"
+    "- Cite chaque phrase contenant un nombre ou une unité avec des crochets carrés ASCII exacts [doc_id] "
+    "(sans espace intérieur, jamais 【...】) dans la même phrase, y compris dans la section (c).\n"
+    "- Ne répète aucun nombre avec unité dans la section (d).\n"
     "- N'écris un nombre avec son unité que s'il figure tel quel dans un passage cité.\n"
     "- N'indique aucun niveau d'interaction : il est fourni par le système à partir du tableau.\n"
     "- N'écris jamais « sans risque », « aucun risque » ou « sans danger ».\n"
@@ -33,6 +36,7 @@ class Donnees:
     max_regenerations: int
     documents: dict
     rubriques_dir: object
+    graphe_dir: object = None
 
     @classmethod
     def charger(cls, chemin_config=None, racine=None):
@@ -40,10 +44,12 @@ class Donnees:
         cfg = reglages.charger(chemin_config, racine)
         r = cfg["regles"]
         nomenclature, date = statut.lire_nomenclature(r["nomenclature_xlsx"])
+        graphe_dir = Path(cfg["racine"]) / "data" / "processed" / "graphe"
         return cls(identite.charger_dictionnaire(r["dictionnaire_csv"]),
                    interactions.charger(r["interactions_csv"]),
                    nomenclature, date, int(r["max_regenerations"]),
-                   corpus.charger_documents(r["documents_csv"]), r["rubriques_dir"])
+                   corpus.charger_documents(r["documents_csv"]), r["rubriques_dir"],
+                   graphe_dir if graphe_dir.exists() else None)
 
 
 @dataclass
@@ -61,10 +67,10 @@ def _passages_prompt(passages):
             for p in passages.values()]
 
 
-def _valider(texte, passages, ident, nature, etat_inter):
+def _valider(texte, passages, ident, nature, etat_inter, ident2=None):
     cites = citations.citations(texte)
     textes = [passages[d].texte for d in cites if d in passages]
-    medicament = ident.dci if (ident and ident.ok) else ""
+    medicament = "" if (ident2 and ident2.ok) else (ident.dci if (ident and ident.ok) else "")
     constats = []
     constats += citations.verifier_citations(texte, passages, medicament, nature)
     constats += [
@@ -74,7 +80,7 @@ def _valider(texte, passages, ident, nature, etat_inter):
     constats += unites.verifier_unites(texte, textes)
     constats += interactions.verifier_niveau(texte, etat_inter)
     constats += interactions.verifier_reassurance(texte)
-    if ident and ident.ok:
+    if ident and ident.ok and not (ident2 and ident2.ok):
         constats += produit.verifier_produit(ident, textes)
     return constats
 
@@ -96,6 +102,38 @@ def _lignes_sources(cites, passages):
     return out
 
 
+def _question_demande_equivalents(question):
+    q = cle(question)
+    return bool(re.search(r"\b(equivalent|equivalents|generique|generiques|remplacer|rupture|substituer|alternative)\b", q))
+
+
+def _formater_reponse_cdc(reponse_courte, explication_llm, sources_lignes, avertissements,
+                          contexte_patient, notes_sources):
+    """Assemble la réponse finale selon les 4 sections imposées par le CDC : (a), (b), (c), (d)."""
+    sec_a = f"(a) Réponse courte : {reponse_courte}"
+    sec_b = f"(b) Explication détaillée :\n{explication_llm}"
+    sec_c = "(c) Sources :\n" + ("\n".join(sources_lignes) if sources_lignes else "Nomenclature officielle / base interne.")
+
+    limites = []
+    if avertissements:
+        limites.extend(f"Avertissement : {a}" for a in avertissements)
+    if notes_sources:
+        limites.extend(notes_sources)
+    if contexte_patient:
+        limites.append(m.LIMITES_CONTEXTE)
+
+    niveau_conf = "modérée (sources étrangères uniquement)" if notes_sources else "élevée (sources vérifiées)"
+    if avertissements:
+        niveau_conf = "à vérifier avec vigilance (voir avertissements)"
+
+    sec_d_lignes = [f"(d) Niveau de confiance et limites : Confiance {niveau_conf}."]
+    if limites:
+        sec_d_lignes.extend(limites)
+    sec_d = "\n".join(sec_d_lignes)
+
+    return "\n\n".join([sec_a, sec_b, sec_c, sec_d])
+
+
 def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=None,
              nature="posologie", llm=None, constructeur=None):
     """Répond à une question. `passages` : {doc_id: Passage} renvoyés par le RAG."""
@@ -114,6 +152,9 @@ def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=N
 
     avertissements = []
     ident = None
+    etat_marque = None
+    bloc_equivalents = ""
+
     if produit_saisi:
         ident = identite.identifier(produit_saisi, donnees.dico)
         if ident.statut == "ambigu":
@@ -121,9 +162,16 @@ def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=N
                 saisie=produit_saisi, candidats=", ".join(ident.candidats)))
         if ident.statut == "inconnu":
             return Reponse("inconnu", m.PRODUIT_INCONNU.format(saisie=produit_saisi))
-        etat = statut.etat_marque(ident.marque, ident.statut_dico, donnees.nomenclature, donnees.date_nomenclature)
-        if etat.message:
-            avertissements.append(etat.message)
+        etat_marque = statut.etat_marque(ident.marque, ident.statut_dico, donnees.nomenclature, donnees.date_nomenclature)
+        if etat_marque.message:
+            avertissements.append(etat_marque.message)
+
+        # Recherche déterministe des équivalents si demandés ou si le médicament est retiré/non renouvelé
+        if _question_demande_equivalents(question) or nature == "equivalents" or (
+            etat_marque and etat_marque.code in {"retire", "non_renouvele"}
+        ):
+            eqs = eq_mod.trouver_equivalents(ident, donnees.dico, getattr(donnees, "graphe_dir", None))
+            bloc_equivalents = eq_mod.formater_bloc_equivalents(ident, eqs)
 
     ident2, etat_inter, bloc_interaction = None, None, ""
     if autre_produit:
@@ -138,11 +186,36 @@ def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=N
         etat_inter = interactions.etat(ident.dci, ident2.dci, donnees.lignes)
         bloc_interaction = _texte_interaction(etat_inter, ident.dci, ident2.dci)
 
+    # Cas particulier : question purement sur les équivalents sans passage textuel nécessaire
+    if bloc_equivalents and not passages and (_question_demande_equivalents(question) or nature == "equivalents"):
+        texte_final = _formater_reponse_cdc(
+            bloc_equivalents,
+            bloc_equivalents,
+            ["Nomenclature officielle / graphe Pharmeazor"],
+            avertissements,
+            portee.contexte_patient,
+            [],
+        )
+        return Reponse("ok", texte_final, [], avertissements, 0, ["Nomenclature officielle / graphe Pharmeazor"])
+
     # Pre-validation : seuls les passages admis (type de source, médicament) partent vers le LLM.
     medicaments = [i.dci for i in (ident, ident2) if i and i.ok]
     passages, constats = prevalidation.prevalider(passages, medicaments=medicaments, nature=nature)
     if not passages:
+        if bloc_equivalents and (_question_demande_equivalents(question) or nature == "equivalents"):
+            texte_final = _formater_reponse_cdc(
+                bloc_equivalents,
+                bloc_equivalents,
+                ["Nomenclature officielle / graphe Pharmeazor"],
+                avertissements,
+                portee.contexte_patient,
+                [],
+            )
+            return Reponse("ok", texte_final, constats, avertissements, 0, ["Nomenclature officielle / graphe Pharmeazor"])
         return Reponse("insuffisant", m.PASSAGES_INSUFFISANTS, constats)
+
+    # Limiter à 6 passages maximum pour ne jamais dépasser la limite de tokens Groq
+    passages = dict(list(passages.items())[:6])
 
     if ident and ident.ok:
         constats += precedence.comparer("posologie maximale",
@@ -157,32 +230,44 @@ def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=N
     for _ in range(donnees.max_regenerations + 1):
         texte_llm = llm(messages)
         appels += 1
-        dernieres = _valider(texte_llm, passages, ident, nature, etat_inter)
+        dernieres = _valider(texte_llm, passages, ident, nature, etat_inter, ident2)
         if not any(c.gravite == BLOQUANT for c in dernieres):
             bloque = False
             break
         raisons = " ; ".join(c.message for c in dernieres if c.gravite == BLOQUANT)
         messages = messages + [
             {"role": "assistant", "content": texte_llm},
-            {"role": "user", "content": f"Réponse non acceptable : {raisons}. Corrige-la en te limitant aux "
-                                        "passages fournis, avec leurs identifiants, sans niveau d'interaction."}]
+            {"role": "user", "content": f"Réponse non acceptable : {raisons}. Corrige-la en plaçant un identifiant exact en crochets carrés "
+                                        "[doc_id] (jamais 【...】) dans chaque phrase comportant un nombre avec unité, en te limitant aux "
+                                        "passages fournis, sans niveau d'interaction."}]
     constats += dernieres
 
     if bloque:
         return Reponse("bloque", m.ECHEC_VERIFICATION, constats, avertissements, appels,
                        _lignes_sources(list(passages.keys()), passages))
 
+    cites = citations.citations(texte_llm)
+    constats_prov = eq_mod.verifier_provenance_sources(cites, passages)
+    constats += constats_prov
+
     avertissements += [c.message for c in constats if c.gravite == AVERTISSEMENT]
     avertissements = list(dict.fromkeys(avertissements))
-    parties = []
-    if avertissements:
-        parties.append("\n".join(f"Avertissement : {a}" for a in avertissements))
-    parties.append(texte_llm.strip())
+    notes_sources = [c.message for c in constats_prov if c.gravite != AVERTISSEMENT]
+
+    explication_parties = [texte_llm.strip()]
     if bloc_interaction:
-        parties.append(bloc_interaction)
-    if portee.contexte_patient:
-        parties.append(m.LIMITES_CONTEXTE)
-    cites = citations.citations(texte_llm)
-    parties.append("Sources :\n" + "\n".join(_lignes_sources(cites, passages)))
-    return Reponse("ok", "\n\n".join(parties), constats, avertissements, appels,
-                   _lignes_sources(cites, passages))
+        explication_parties.append(bloc_interaction)
+    if bloc_equivalents:
+        explication_parties.append(bloc_equivalents)
+
+    reponse_courte = bloc_interaction or bloc_equivalents or texte_llm.strip().split("\n")[0]
+    sources_lignes = _lignes_sources(cites, passages)
+    texte_final = _formater_reponse_cdc(
+        reponse_courte,
+        "\n\n".join(explication_parties),
+        sources_lignes,
+        avertissements,
+        portee.contexte_patient,
+        notes_sources,
+    )
+    return Reponse("ok", texte_final, constats, avertissements, appels, sources_lignes)

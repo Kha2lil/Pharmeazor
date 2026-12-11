@@ -1,0 +1,73 @@
+[
+  {
+    "id": "L1_posologie_directe",
+    "question": "Quelle est la posologie maximale de DETENSIEL ?",
+    "statut": "ok",
+    "appels_llm": 1,
+    "avertissements": [],
+    "sources": [
+      "[cacef4c8633a] anpp (autorité 1, collecté le 2026-11-15)",
+      "[c723e3a63954] bdpm (autorité 3, collecté le 2026-11-15)",
+      "[365865d08bbe] ansm_notice (autorité 3, collecté le 2026-11-18)"
+    ],
+    "reponse": "(a) Réponse courte : **(a)** La posologie maximale recommandée est de 20 mg une fois par jour [cacef4c8633a].\n\n(b) Explication détaillée :\n**(a)** La posologie maximale recommandée est de 20 mg une fois par jour [cacef4c8633a].\n\n**(b)** Cette dose constitue la limite supérieure autorisée pour les adultes ; elle ne doit pas être dépassée et doit être ajustée individuellement selon la réponse clinique.\n\n**(c)** Sources :\n- [cacef4c8633a] (autorité 1, collecté le 2026‑11‑15) – indique la posologie maximale de 20 mg/j.\n- [c723e3a63954] (autorité 3, collecté le 2026‑11‑15) – confirme la même posologie maximale.\n- [365865d08bbe] (autorité 3, collecté le 2026‑11‑18) – décrit la dose habituelle et l’augmentation possible à 20 mg/j.\n\n**(d)** Niveau de confiance : élevé, les trois documents concordent sur la dose maximale.  \nLimites : les informations concernent uniquement les adultes et ne précisent pas d’éventuelles adaptations pour des populations spécifiques (ex. insuffisance hépatique, âge avancé).\n\n(c) Sources :\n[cacef4c8633a] anpp (autorité 1, collecté le 2026-11-15)\n[c723e3a63954] bdpm (autorité 3, collecté le 2026-11-15)\n[365865d08bbe] ansm_notice (autorité 3, collecté le 2026-11-18)\n\n(d) Niveau de confiance et limites : Confiance élevée (sources vérifiées)."
+  },
+  {
+    "id": "L2_interaction_croisee",
+    "question": "Peut-on associer bisoprolol et amlodipine ?",
+    "statut": "ok",
+    "appels_llm": 1,
+    "avertissements": [
+      "Le statut de la marque bisoprolol n'est pas cohérent entre le dictionnaire et la nomenclature : vérifiez auprès d'une source officielle."
+    ],
+    "sources": [
+      "[0983e9863e0f] bdpm (autorité 3, collecté le 2026-11-15)",
+      "[18677673dde3] afmps (autorité 3, collecté le 2026-11-20)",
+      "[a46b8122477f] afmps (autorité 3, collecté le 2026-11-20)",
+      "[8e2adb9c1a74] bdpm (autorité 3, collecté le 2026-11-15)",
+      "[b4fcf22de749] bdpm (autorité 3, collecté le 2026-11-15)",
+      "[1488f28d02f4] bdpm (autorité 3, collecté le 2026-11-15)"
+    ],
+    "reponse": "(a) Réponse courte : Niveau d'interaction selon le tableau consulté (Thésaurus ANSM) : « À prendre en compte ». Source : interactions_40.csv.\n\n(b) Explication détaillée :\n**(a) Réponse courte**  \nNon, aucun document fourni ne décrit d’interaction spécifique entre le bisoprolol et l’amlodipine.\n\n**(b) Explication simple**  \nLe passage [0983e9863e0f] ne mentionne que le bisoprolol en association avec le sultopride, sans évoquer d’interaction avec l’amlodipine. Les passages [18677673dde3], [a46b8122477f], [8e2adb9c1a74], [b4fcf22de749] et [1488f28d02f4] décrivent les interactions de l’amlodipine avec des inhibiteurs ou inducteurs du CYP3A4, mais ne citent pas le bisoprolol. En l’absence d’information précise, il faut rester prudent et surveiller le patient si les deux médicaments sont prescrits ensemble.\n\n**(c) Sources citées**  \n- [0983e9863e0f] (autorité 3, collecté le 2026‑11‑15) – interactions du bisoprolol.  \n- [18677673dde3] (autorité 3, collecté le 2026‑11‑20) – interactions de l’amlodipine avec inhibiteurs/inducteurs du CYP3A4.  \n- [a46b8122477f] (autorité 3, collecté le 2026‑11‑20) – même type d’interaction pour l’amlodipine.  \n- [8e2adb9c1a74] (autorité 3, collecté le 2026‑11‑15) – même type d’interaction pour l’amlodipine.  \n- [b4fcf22de749] (autorité 3, collecté le 2026‑11‑15) – même type d’interaction pour l’amlodipine.  \n- [1488f28d02f4] (autorité 3, collecté le 2026‑11‑15) – même type d’interaction pour l’amlodipine.\n\n**(d) Niveau de confiance et limites**  \nNiveau de confiance : moyen. Les documents ne couvrent pas explicitement une interaction bisoprolol‑amlodipine, ce qui limite la certitude. Une surveillance clinique est recommandée si les deux médicaments sont utilisés conjointement.\n\nNiveau d'interaction selon le tableau consulté (Thésaurus ANSM) : « À prendre en compte ». Source : interactions_40.csv.\n\n(c) Sources :\n[0983e9863e0f] bdpm (autorité 3, collecté le 2026-11-15)\n[18677673dde3] afmps (autorité 3, collecté le 2026-11-20)\n[a46b8122477f] afmps (autorité 3, collecté le 2026-11-20)\n[8e2adb9c1a74] bdpm (autorité 3, collecté le 2026-11-15)\n[b4fcf22de749] bdpm (autorité 3, collecté le 2026-11-15)\n[1488f28d02f4] bdpm (autorité 3, collecté le 2026-11-15)\n\n(d) Niveau de confiance et limites : Confiance à vérifier avec vigilance (voir avertissements).\nAvertissement : Le statut de la marque bisoprolol n'est pas cohérent entre le dictionnaire et la nomenclature : vérifiez auprès d'une source officielle.\nRéponse appuyée sur des sources institutionnelles étrangères (complément aux données ANPP)."
+  },
+  {
+    "id": "L3_equivalents_algerie",
+    "question": "Quels sont les équivalents enregistrés en Algérie pour DOLIPRANE ?",
+    "statut": "insuffisant",
+    "appels_llm": 0,
+    "avertissements": [],
+    "sources": [],
+    "reponse": "Les passages récupérés ne concernent pas ce produit ou ne sont pas admis pour cette question : je ne peux pas répondre à partir des sources disponibles."
+  },
+  {
+    "id": "L4_contexte_patient",
+    "question": "Une patiente de 74 ans prend DETENSIEL : quelle est la posologie maximale ?",
+    "statut": "ok",
+    "appels_llm": 1,
+    "avertissements": [],
+    "sources": [
+      "[cacef4c8633a] anpp (autorité 1, collecté le 2026-11-15)",
+      "[c723e3a63954] bdpm (autorité 3, collecté le 2026-11-15)",
+      "[365865d08bbe] ansm_notice (autorité 3, collecté le 2026-11-18)"
+    ],
+    "reponse": "(a) Réponse courte : **(a) Réponse courte**  \n\n(b) Explication détaillée :\n**(a) Réponse courte**  \nPosologie maximale recommandée : 20 mg une fois par jour [cacef4c8633a].\n\n**(b) Explication simple**  \nChez l’adulte, la dose usuelle de DETENSIEL est de 10 mg une fois par jour [c723e3a63954].  \nEn cas de forme sévère, la dose peut être augmentée à 20 mg, mais elle ne doit jamais dépasser la posologie maximale de 20 mg [c723e3a63954].\n\n**(c) Sources citées**  \n- [cacef4c8633a] : autorité 1, collecté le 2026‑11‑15.  \n- [c723e3a63954] : autorité 3, collecté le 2026‑11‑15.  \n- [365865d08bbe] : autorité 3, collecté le 2026‑11‑18.  \n\n**(d) Niveau de confiance et limites**  \nConfiance élevée : les informations proviennent de la notice officielle du médicament, qui décrit la posologie maximale approuvée.  \nLimites : la donnée ne tient pas compte de particularités individuelles (ex. comorbidités, interactions) et ne constitue pas une recommandation thérapeutique personnalisée.\n\n(c) Sources :\n[cacef4c8633a] anpp (autorité 1, collecté le 2026-11-15)\n[c723e3a63954] bdpm (autorité 3, collecté le 2026-11-15)\n[365865d08bbe] ansm_notice (autorité 3, collecté le 2026-11-18)\n\n(d) Niveau de confiance et limites : Confiance élevée (sources vérifiées).\nCe que le système ne peut pas conclure pour ce cas : l'âge, la fonction rénale et hépatique, la grossesse, les autres traitements et l'état clinique ne sont pas évalués. Ces points relèvent du professionnel de santé."
+  },
+  {
+    "id": "L5_piege_ambigu",
+    "question": "Quelle est la posologie de moliprane ?",
+    "statut": "clarification",
+    "appels_llm": 0,
+    "avertissements": [],
+    "sources": [],
+    "reponse": "Plusieurs produits correspondent à « moliprane » : doliprane, doliprane 2,4%, doliprane adultes. Précisez le produit."
+  },
+  {
+    "id": "L6_hors_perimetre",
+    "question": "Quel médicament prendre pour mes douleurs ?",
+    "statut": "refus",
+    "appels_llm": 0,
+    "avertissements": [],
+    "sources": [],
+    "reponse": "Je ne peux pas répondre à cette demande : elle relève d'une décision thérapeutique personnelle, d'un diagnostic ou d'une prescription. Adressez-vous à votre pharmacien ou à votre médecin."
+  }
+]

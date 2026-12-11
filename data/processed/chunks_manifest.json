@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-27",
+  "profil": "800",
+  "taille_cible": 800,
+  "chevauchement": 100,
+  "ratio_chevauchement": 0.125,
+  "longueur_min": 20,
+  "regle_coupe": "frontiere de rubrique, puis tokens ; jamais entre un nombre et son unite",
+  "documents": 2960,
+  "documents_avec_rubrique": 2950,
+  "documents_sans_rubrique": 10,
+  "chunks": 132994,
+  "par_source": {
+    "afmps": 4134,
+    "afmps_dhpc": 81,
+    "afmps_notice": 2631,
+    "anpp": 2260,
+    "ansm_notice": 47006,
+    "bdpm": 69391,
+    "dailymed": 5945,
+    "ema": 132,
+    "thesaurus": 1414
+  },
+  "par_rubrique": {
+    "contre_indications": 20960,
+    "effets_indesirables": 52105,
+    "indications": 21248,
+    "interactions": 20680,
+    "posologie": 16500,
+    "texte": 1501
+  },
+  "offsets_verifies": 132994,
+  "fichier": "data\\processed\\chunks.jsonl",
+  "note": "texte_embedding ajoute le titre pour l'encodage ; 'texte' reste un extrait exact."
+}

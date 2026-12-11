@@ -9,10 +9,15 @@ from .unites import couples
 MARQUEUR = re.compile(r"\[([0-9a-f]{12})\]")
 
 
+def _normaliser_crochets(texte):
+    s = re.sub(r"[【\[]\s*([0-9a-fA-F]{12})\s*[】\]]", r"[\1]", str(texte or ""))
+    return s.lower()
+
+
 def citations(reponse):
     """Identifiants cités, dans l'ordre d'apparition, sans doublon."""
     vus = []
-    for d in MARQUEUR.findall(str(reponse or "")):
+    for d in MARQUEUR.findall(_normaliser_crochets(reponse)):
         if d not in vus:
             vus.append(d)
     return vus
@@ -48,6 +53,6 @@ def affirmations_sans_citation(reponse):
     sortie = []
     for phrase in re.split(r"(?<=[.!?])\s+|\n+", str(reponse or "")):
         phrase = phrase.strip()
-        if phrase and couples(phrase) and not MARQUEUR.search(phrase):
+        if phrase and couples(phrase) and not MARQUEUR.search(_normaliser_crochets(phrase)):
             sortie.append(phrase)
     return sortie

@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-27",
+  "profil": "sel",
+  "regle": "premier chunk de chaque couple (doc_id, rubrique) du profil 800",
+  "source": "data/processed/chunks.jsonl",
+  "documents": 2960,
+  "chunks": 14624,
+  "par_source": {
+    "afmps": 335,
+    "afmps_dhpc": 6,
+    "afmps_notice": 345,
+    "anpp": 205,
+    "ansm_notice": 6373,
+    "bdpm": 6455,
+    "dailymed": 892,
+    "ema": 10,
+    "thesaurus": 3
+  },
+  "par_rubrique": {
+    "contre_indications": 2912,
+    "effets_indesirables": 2933,
+    "indications": 2948,
+    "interactions": 2873,
+    "posologie": 2948,
+    "texte": 10
+  },
+  "fichier": "data/processed/chunks_selection.jsonl",
+  "note": "Ensemble unique utilise par BM25, semantique et hybride pendant l'evaluation F4."
+}
