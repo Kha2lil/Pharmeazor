@@ -33,11 +33,15 @@
   {
     "id": "L3_equivalents_algerie",
     "question": "Quels sont les équivalents enregistrés en Algérie pour DOLIPRANE ?",
-    "statut": "insuffisant",
+    "statut": "ok",
     "appels_llm": 0,
-    "avertissements": [],
-    "sources": [],
-    "reponse": "Les passages récupérés ne concernent pas ce produit ou ne sont pas admis pour cette question : je ne peux pas répondre à partir des sources disponibles."
+    "avertissements": [
+      "Certaines présentations de la marque DOLIPRANE peuvent être retirées ou non renouvelées (nomenclature du 31/08/2026). La présentation concernée ne peut pas être identifiée avec les données disponibles : ne concluez pas que toutes les présentations sont commercialisées."
+    ],
+    "sources": [
+      "Nomenclature officielle / graphe Pharmeazor"
+    ],
+    "reponse": "(a) Réponse courte : Équivalents enregistrés en Algérie (DCI : paracétamol, statut actif) : ACETAMINOPHEN SOLUTION [PAI HOLDINGS, LLC DBA PAI PHARMA] ( ), CLARADOL ( ), DAFALGAN ADULTES ( ), DAFALGANCAPS ( ), DAFALGANHOP ( ), DAFALGANTABS ( ), DOLIPRANE ADULTES ( ), DOLIPRANECAPS ( ), DOLIPRANELIQUIZ ( ), DOLIPRANEORODOZ ( ). Source : dictionnaire_medicaments.csv.\n\n(b) Explication détaillée :\nÉquivalents enregistrés en Algérie (DCI : paracétamol, statut actif) : ACETAMINOPHEN SOLUTION [PAI HOLDINGS, LLC DBA PAI PHARMA] ( ), CLARADOL ( ), DAFALGAN ADULTES ( ), DAFALGANCAPS ( ), DAFALGANHOP ( ), DAFALGANTABS ( ), DOLIPRANE ADULTES ( ), DOLIPRANECAPS ( ), DOLIPRANELIQUIZ ( ), DOLIPRANEORODOZ ( ). Source : dictionnaire_medicaments.csv.\n\n(c) Sources :\nNomenclature officielle / graphe Pharmeazor\n\n(d) Niveau de confiance et limites : Confiance à vérifier avec vigilance (voir avertissements).\nAvertissement : Certaines présentations de la marque DOLIPRANE peuvent être retirées ou non renouvelées (nomenclature du 31/08/2026). La présentation concernée ne peut pas être identifiée avec les données disponibles : ne concluez pas que toutes les présentations sont commercialisées."
   },
   {
     "id": "L4_contexte_patient",
