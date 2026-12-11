@@ -53,6 +53,7 @@ def test_chaine_1_sans_interaction(contexte):
     assert res.details["dci_a"] == "paracétamol"
     assert res.details["dci_b"] == "amoxicilline"
     assert res.details["trouvee"] is False
+    assert any("non couverte" in av.lower() for av in res.avertissements)
 
 
 def test_chaine_2_substitution_et_controle(contexte):
@@ -65,6 +66,18 @@ def test_chaine_2_substitution_et_controle(contexte):
     assert "DICLOTHERA" in res.details["equivalents_actifs"]
     assert "VOLTAFENE" in res.details["equivalents_actifs"]
     assert res.details["interaction"] == "Précaution d'emploi"
+
+
+def test_chaine_2_r2_non_couvert_et_doc_ids(contexte):
+    """Vérifie la صياغة R2 عند عدم التغطية في الثيزاروس وتجميع doc_ids والتنبيهات."""
+    g, donnees = contexte
+    res = ch.chaine_substitution_et_controle(g, donnees.lignes, "DOLIPRANE", "ibuprofène")
+
+    assert res.succes is True
+    assert len(res.doc_ids) > 0
+    assert "Documents :" in res.reponse_finale
+    assert "Non vérifiable (DCI non couverte dans le Thésaurus extrait)" in res.reponse_finale
+    assert any("non couverte" in av.lower() for av in res.avertissements)
 
 
 def test_chaine_3_risque_classe_therapeutique(contexte):
@@ -93,6 +106,34 @@ def test_chaine_4_alternatives_atc_sans_interaction(contexte):
     assert len(res.details["ecartees"]) >= 5
     assert any("diclofénac" in e for e in res.details["ecartees"])
     assert any("kétoprofène" in e for e in res.details["ecartees"])
+
+
+def test_sources_et_trace_dans_toutes_les_chaines(contexte):
+    """Vérifie la citation des sources et l'affichage de la trace (étapes, relations, documents)."""
+    g, donnees = contexte
+    resultats = [
+        ch.chaine_interaction_deux_marques(g, donnees.lignes, "BIPROTENS", "AMLIBON"),
+        ch.chaine_substitution_et_controle(g, donnees.lignes, "CLOFENAL", "spironolactone"),
+        ch.chaine_risque_classe_therapeutique(g, donnees.lignes, "CLOFENAL", "Antihypertenseurs"),
+        ch.chaine_alternatives_atc_sans_interaction(g, donnees.lignes, "ibuprofène", "hydrochlorothiazide"),
+    ]
+
+    for res in resultats:
+        assert len(res.sources) > 0
+        assert "Sources :" in res.reponse_finale
+        for src in res.sources:
+            assert src in res.reponse_finale
+
+        tr = res.trace()
+        assert len(tr["etapes"]) == len(res.etapes)
+        assert len(tr["relations"]) > 0
+        assert tr["documents"] == res.doc_ids
+
+        chemin = res.formater_chemin()
+        assert "Trace des étapes :" in chemin
+        assert "Relations utilisées :" in chemin
+        assert "Documents utilisés :" in chemin
+        assert "Sources citées :" in chemin
 
 
 def test_robustesse_entites_inconnues(contexte):
