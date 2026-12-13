@@ -77,12 +77,7 @@ def _extraire_paire_produits(question: str, noms_connus: set[str]) -> tuple[str 
 
 
 def _extraire_produit_question(question: str, noms_connus: set[str]) -> str | None:
-    """Détecte automatiquement un nom de médicament (connu ou inconnu) dans la question."""
-    q_up = question.upper()
-    for nom in sorted(noms_connus, key=len, reverse=True):
-        if re.search(rf"\b{re.escape(nom)}\b", q_up):
-            return nom
-
+    """Détecte automatiquement un nom de médicament (inconnu ciblé en priorité, sinon connu)."""
     mots_vides = {
         "est", "qui", "que", "pour", "avec", "sans", "dans", "sur", "par", "chez", "contre",
         "medicament", "médicament", "specialite", "spécialité", "produit", "comprime", "comprimé",
@@ -103,7 +98,7 @@ def _extraire_produit_question(question: str, noms_connus: set[str]) -> str | No
         if mot.lower() not in mots_vides:
             return mot
 
-    # 2. Motif clinique ciblé : "posologie (maximale) de khalil", "équivalents de XYZ999", etc.
+    # 2. Motif clinique ciblé : "posologie maximale du ZYLOXARINE", "équivalents de XYZ999", etc.
     m_cible = re.search(
         r"\b(?:posologie(?:\s+maximale|\s+habituelle|\s+journali[èe]re)?|"
         r"[ée]quivalents?|g[ée]n[ée]riques?|contre[- ]indications?|effets\s+ind[ée]sirables|"
@@ -118,6 +113,12 @@ def _extraire_produit_question(question: str, noms_connus: set[str]) -> str | No
         if mot.lower() not in mots_vides:
             return mot
 
+    # 3. Sinon, rechercher tout médicament connu dans la question
+    q_up = question.upper()
+    for nom in sorted(noms_connus, key=len, reverse=True):
+        if re.search(rf"\b{re.escape(nom)}\b", q_up):
+            return nom
+
     return None
 
 
@@ -127,10 +128,15 @@ def repondre_question(question, donnees, *, produit=None, autre_produit=None, na
     """Chemin complet : portée -> détection produit -> RAG -> pre-validation -> LLM -> post-validation."""
     noms_connus = _noms_connus_dico(donnees.dico)
 
-    # 1. Vérifier d'abord la portée (hors domaine pharmaceutique ou décision médicale -> arrêt immédiat)
+    # 1. Vérifier d'abord la portée (hors domaine pharmaceutique ou décision médicale -> refus contextuel)
     portee = portee_mod.classer(question, noms_connus=noms_connus if not produit else None)
     if portee.code == "refus" and not produit:
-        return orch.Reponse("refus", m.REFUS_DECISION)
+        llm_fn = llm
+        if llm_fn is None:
+            from src.llm.client import chat
+            llm_fn = lambda msgs: chat(msgs, objet="pharmeazor-regles")  # noqa: E731
+        msg_refus = orch._generer_refus_contextuel(question, portee, llm_fn)
+        return orch.Reponse("refus", msg_refus, appels_llm=1)
 
     # 2. Identifier le(s) produit(s) saisi(s) ou mentionné(s) dans la question
     p1_auto, p2_auto = (
