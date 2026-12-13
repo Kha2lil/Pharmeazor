@@ -100,7 +100,7 @@ def _extraire_produit_question(question: str, noms_connus: set[str]) -> str | No
 
     # 2. Motif clinique ciblé : "posologie maximale du ZYLOXARINE", "équivalents de XYZ999", etc.
     m_cible = re.search(
-        r"\b(?:posologie(?:\s+maximale|\s+habituelle|\s+journali[èe]re)?|"
+        r"\b(?:posologie(?:\s+(?:maximale|habituelle|journali[èe]re|quotidienne|usuelle))*|"
         r"[ée]quivalents?|g[ée]n[ée]riques?|contre[- ]indications?|effets\s+ind[ée]sirables|"
         r"indications?|notice|rcp|surdosage|pr[ée]cautions(?:\s+d['’]emploi)?)\s+"
         r"(?:en\s+alg[ée]rie\s+)?(?:pour\s+|de\s+la\s+|de\s+l['’]|du\s+|des\s+|de\s+|d['’])"
