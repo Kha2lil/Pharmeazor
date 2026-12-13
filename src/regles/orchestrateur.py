@@ -107,6 +107,40 @@ def _question_demande_equivalents(question):
     return bool(re.search(r"\b(equivalent|equivalents|generique|generiques|remplacer|rupture|substituer|alternative)\b", q))
 
 
+def _generer_refus_contextuel(question, portee, llm):
+    """Génère un refus poli et adapté au contexte de la question via le LLM."""
+    raison = getattr(portee, "raison", "") or ""
+    system_prompt = (
+        "Tu es Pharmeazor, un assistant pharmaceutique strictement limité aux informations "
+        "réglementaires sur les médicaments (posologies officielles, interactions médicamenteuses, "
+        "et équivalents enregistrés en Algérie).\n"
+        "La question de l'utilisateur est HORS PÉRIMÈTRE et doit être refusée.\n"
+        "Règles impératives pour ta réponse :\n"
+        "1. Adapte ton refus à la nature exacte de la question :\n"
+        "   - Si la question n'a aucun rapport avec la santé ou les médicaments (ex: météo, sport, "
+        "cuisine, code, culture générale), explique simplement et poliment que tu es un assistant "
+        "pharmaceutique spécialisé uniquement dans les médicaments et que tu ne peux pas répondre à ce sujet. "
+        "NE DIS PAS de consulter un médecin dans ce cas.\n"
+        "   - Si la question demande un diagnostic médical, une prescription, un avis clinique personnel "
+        "ou une décision thérapeutique (ex: symptômes, traitement d'une maladie, arrêt de traitement), "
+        "explique avec bienveillance que tu ne peux ni diagnostiquer ni prescrire, et recommande de "
+        "consulter un médecin ou un pharmacien.\n"
+        "2. Réponds dans la même langue que la question (français par défaut).\n"
+        "3. Sois bref (2 à 3 phrases maximum), clair, professionnel et ne donne AUCUNE information médicale ou posologique."
+    )
+    user_msg = f"Question : {question}" + (f"\n(Indice système : {raison})" if raison else "")
+    try:
+        reponse = llm([
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_msg},
+        ])
+        if reponse and reponse.strip():
+            return reponse.strip()
+    except Exception:
+        pass
+    return m.REFUS_DECISION
+
+
 def _formater_reponse_cdc(reponse_courte, explication_llm, sources_lignes, avertissements,
                           contexte_patient, notes_sources):
     """Assemble la réponse finale selon les 4 sections imposées par le CDC : (a), (b), (c), (d)."""
@@ -145,7 +179,8 @@ def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=N
 
     portee = portee_mod.classer(question)
     if portee.code == "refus":
-        return Reponse("refus", m.REFUS_DECISION)
+        msg_refus = _generer_refus_contextuel(question, portee, llm)
+        return Reponse("refus", msg_refus, appels_llm=1)
 
     if autre_produit and nature == "posologie":
         nature = "interaction"
@@ -226,6 +261,39 @@ def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=N
     if portee.contexte_patient:
         messages[0]["content"] += CONTRAINTE_PATIENT
 
+    # Pont entre les tables réglementaires déterministes et le LLM (cohérence globale)
+    faits_systeme = []
+    if bloc_interaction:
+        if etat_inter and etat_inter.code == "trouve":
+            faits_systeme.append(
+                "Une interaction officielle entre ces deux principes actifs est bien confirmée par le "
+                "Thésaurus ANSM et affichée juste au-dessus dans la section (a). "
+                "Ne dis JAMAIS qu'aucune information n'est disponible ou que le tableau n'est pas fourni. "
+                "Explique simplement que l'évaluation officielle du Thésaurus ANSM figure dans la section (a), "
+                "et précise ce que détaillent les extraits de RCP ci-dessous (mécanismes, classes pharmacologiques "
+                "ou autres interactions documentées) avec leurs citations [doc_id], sans écrire toi-même le nom du niveau."
+            )
+        else:
+            faits_systeme.append(
+                "Le statut réglementaire de cette paire (Thésaurus ANSM) est déjà affiché dans la section (a). "
+                "Ne le contredis pas et résume uniquement les éléments pertinents des extraits de RCP fournis."
+            )
+    if bloc_equivalents:
+        faits_systeme.append(
+            f"L'utilisateur demande les équivalents / génériques enregistrés en Algérie. "
+            f"Voici la liste officielle extraite de la base ANPP / dictionnaire_medicaments.csv :\n"
+            f"{bloc_equivalents}\n"
+            "Consigne stricte : Réponds DIRECTEMENT à la question sur les équivalents en Algérie. "
+            "Indique le principe actif commun (DCI) et énumère les noms commerciaux des spécialités équivalentes "
+            "enregistrées en Algérie figurant dans la liste ci-dessus, en précisant les formes pharmaceutiques "
+            "(comprimé, solution buvable, etc.) sans écrire de chiffres avec unités qui ne figurent pas dans un passage [doc_id]. "
+            "Ne parle PAS des indications cliniques ou de la posologie. "
+            "Cite un extrait RCP [doc_id] pour confirmer le principe actif et rappelle la nécessité de vérifier "
+            "l'identité de forme et de dosage avant toute substitution."
+        )
+    if faits_systeme:
+        messages[0]["content"] += "\n\nConsignes de cohérence avec les données officielles du système :\n- " + "\n- ".join(faits_systeme)
+
     texte_llm, appels, dernieres, bloque = "", 0, [], True
     for _ in range(donnees.max_regenerations + 1):
         texte_llm = llm(messages)
@@ -254,11 +322,13 @@ def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=N
     avertissements = list(dict.fromkeys(avertissements))
     notes_sources = [c.message for c in constats_prov if c.gravite != AVERTISSEMENT]
 
-    explication_parties = [texte_llm.strip()]
+    # Ordre cohérent : fait réglementaire déterministe d'abord, puis détail des passages RCP
+    explication_parties = []
     if bloc_interaction:
         explication_parties.append(bloc_interaction)
     if bloc_equivalents:
         explication_parties.append(bloc_equivalents)
+    explication_parties.append(texte_llm.strip())
 
     reponse_courte = bloc_interaction or bloc_equivalents or texte_llm.strip().split("\n")[0]
     sources_lignes = _lignes_sources(cites, passages)
