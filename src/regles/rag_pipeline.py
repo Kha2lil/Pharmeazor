@@ -3,7 +3,7 @@
 Le RAG n'est pas reconstruit ici : on appelle `hybrid.retrieve` tel qu'il existe.
 Ce module ne fait que :
 - transformer les chunks renvoyés en Passage rattachés à documents.csv ;
-- détecter automatiquement le produit mentionné dans la question ;
+- détecter automatiquement le(s) produit(s) mentionné(s) dans la question ;
 - appeler l'orchestrateur, qui applique pre-validation, LLM et post-validation.
 """
 import re
@@ -61,6 +61,21 @@ def _noms_connus_dico(dico: list) -> set[str]:
     return noms
 
 
+def _extraire_paire_produits(question: str, noms_connus: set[str]) -> tuple[str | None, str | None]:
+    """Détecte automatiquement deux médicaments connus dans une question d'interaction/association."""
+    q_up = question.upper()
+    trouves = []
+    for nom in sorted(noms_connus, key=len, reverse=True):
+        if re.search(rf"\b{re.escape(nom)}\b", q_up):
+            if not any(nom in deja for deja in trouves):
+                trouves.append(nom)
+        if len(trouves) == 2:
+            break
+    if len(trouves) == 2:
+        return trouves[0], trouves[1]
+    return None, None
+
+
 def _extraire_produit_question(question: str, noms_connus: set[str]) -> str | None:
     """Détecte automatiquement un nom de médicament (connu ou inconnu) dans la question."""
     q_up = question.upper()
@@ -68,18 +83,41 @@ def _extraire_produit_question(question: str, noms_connus: set[str]) -> str | No
         if re.search(rf"\b{re.escape(nom)}\b", q_up):
             return nom
 
-    # Détecter un nom de médicament inconnu mentionné explicitement (ex: "médicament XYZ999")
+    mots_vides = {
+        "est", "qui", "que", "pour", "avec", "sans", "dans", "sur", "par", "chez", "contre",
+        "medicament", "médicament", "specialite", "spécialité", "produit", "comprime", "comprimé",
+        "gelule", "gélule", "sirop", "injection", "traitement", "adulte", "enfant", "nourrisson",
+        "femme", "enceinte", "patient", "patiente", "algerie", "algérie", "france", "base",
+        "douleur", "fievre", "fièvre", "infection", "tension", "maladie", "grossesse", "allaitement",
+    }
+
+    # 1. Motif explicite : "médicament XYZ999"
     m_inconnu = re.search(
         r"\b(?:m[ée]dicament|sp[ée]cialit[ée]|produit|comprim[ée]|g[ée]lule)\s+"
-        r"(?:invent[ée]\s+|appel[ée]\s+|nomm[ée]\s+)?([A-Za-z0-9\-]{3,})\b",
+        r"(?:invent[ée]\s+|appel[ée]\s+|nomm[ée]\s+)?([A-Za-zÀ-ÿ0-9\-]{3,})\b",
         question,
         flags=re.I,
     )
     if m_inconnu:
-        mot = m_inconnu.group(1)
-        mots_vides = {"est", "qui", "que", "pour", "avec", "sans", "dans", "sur", "par", "chez", "contre"}
+        mot = m_inconnu.group(1).strip()
         if mot.lower() not in mots_vides:
             return mot
+
+    # 2. Motif clinique ciblé : "posologie (maximale) de khalil", "équivalents de XYZ999", etc.
+    m_cible = re.search(
+        r"\b(?:posologie(?:\s+maximale|\s+habituelle|\s+journali[èe]re)?|"
+        r"[ée]quivalents?|g[ée]n[ée]riques?|contre[- ]indications?|effets\s+ind[ée]sirables|"
+        r"indications?|notice|rcp|surdosage|pr[ée]cautions(?:\s+d['’]emploi)?)\s+"
+        r"(?:en\s+alg[ée]rie\s+)?(?:pour\s+|de\s+la\s+|de\s+l['’]|du\s+|des\s+|de\s+|d['’])"
+        r"([A-Za-zÀ-ÿ0-9\-]{3,})\b",
+        question,
+        flags=re.I,
+    )
+    if m_cible:
+        mot = m_cible.group(1).strip()
+        if mot.lower() not in mots_vides:
+            return mot
+
     return None
 
 
@@ -94,11 +132,31 @@ def repondre_question(question, donnees, *, produit=None, autre_produit=None, na
     if portee.code == "refus" and not produit:
         return orch.Reponse("refus", m.REFUS_DECISION)
 
-    # 2. Identifier le produit saisi ou mentionné dans la question
-    produit_effectif = produit or _extraire_produit_question(question, noms_connus)
+    # 2. Identifier le(s) produit(s) saisi(s) ou mentionné(s) dans la question
+    p1_auto, p2_auto = (
+        _extraire_paire_produits(question, noms_connus)
+        if (not produit and not autre_produit)
+        else (None, None)
+    )
+    produit_effectif = produit or p1_auto or _extraire_produit_question(question, noms_connus)
+    autre_effectif = autre_produit or p2_auto
 
     # 3. Récupération RAG ciblée et exécution de l'orchestrateur (qui stoppe net si produit inconnu)
-    requete = f"{produit_effectif} {question}" if produit_effectif else question
+    if produit_effectif and autre_effectif:
+        requete = f"{produit_effectif} {autre_effectif} {question}"
+    elif produit_effectif:
+        requete = f"{produit_effectif} {question}"
+    else:
+        requete = question
+
     passages = recuperer_passages(requete, retriever=retriever, profil=profil, k=k, documents=donnees.documents)
-    return orch.repondre(question, passages, donnees, produit_saisi=produit_effectif, autre_produit=autre_produit,
-                         nature=nature, llm=llm, constructeur=constructeur)
+    return orch.repondre(
+        question,
+        passages,
+        donnees,
+        produit_saisi=produit_effectif,
+        autre_produit=autre_effectif,
+        nature=nature,
+        llm=llm,
+        constructeur=constructeur,
+    )

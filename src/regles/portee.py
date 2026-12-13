@@ -22,6 +22,7 @@ DECISION = (
 MOTS_PHARMA = (
     r"\b(m[ée]dicament(s)?|posologie|dose|dosage|comprim[ée](s)?|g[ée]lule(s)?|sirop|injection|injectable|"
     r"ordonnance|traitement(s)?|effet(s)? ind[ée]sirable(s)?|contre[- ]indication(s)?|interaction(s)?|"
+    r"associer|association(s)?|concomitant(e)?|"
     r"g[ée]n[ée]rique(s)?|[ée]quivalent(s)?|substance(s)?|mol[ée]cule(s)?|dci|principe actif|notice|rcp|"
     r"surdosage|toxicit[ée]|allergie|grossesse|allaitement|enfant|nourrisson|insuffisance|"
     r"antibiotique(s)?|antalgique(s)?|anti[- ]inflammatoire(s)?|parac[ée]tamol|ibuprof[èe]ne|aspirine|"
