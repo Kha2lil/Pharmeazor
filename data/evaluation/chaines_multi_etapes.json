@@ -9,29 +9,57 @@
         "action": "Identification DCI 1",
         "depart": "BIPROTENS",
         "relation": "MARQUE_DE_DCI",
-        "arrivee": "bisoprolol"
+        "arrivee": "bisoprolol",
+        "sources": [
+          "graphe.json (E01001)"
+        ],
+        "doc_ids": [],
+        "avertissements": []
       },
       {
         "numero": 2,
         "action": "Identification DCI 2",
         "depart": "AMLIBON",
         "relation": "MARQUE_DE_DCI",
-        "arrivee": "amlodipine"
+        "arrivee": "amlodipine",
+        "sources": [
+          "graphe.json (E00879)"
+        ],
+        "doc_ids": [],
+        "avertissements": []
       },
       {
         "numero": 3,
         "action": "Vérification Thésaurus",
         "depart": "bisoprolol + amlodipine",
         "relation": "INTERAGIT_AVEC",
-        "arrivee": "À prendre en compte"
+        "arrivee": "À prendre en compte",
+        "sources": [
+          "data/processed/interactions_40.csv (Thésaurus) [BETA-BLOQUANTS DANS L'INSUFFISANCE CARDIAQUE / DIHYDROPYRIDINES]"
+        ],
+        "doc_ids": [],
+        "avertissements": []
       }
     ],
-    "reponse_finale": "Oui : niveau « À prendre en compte » entre bisoprolol (BIPROTENS) et amlodipine (AMLIBON).",
+    "reponse_finale": "Oui : niveau « À prendre en compte » entre bisoprolol (BIPROTENS) et amlodipine (AMLIBON). [Sources : graphe.json (E01001), graphe.json (E00879), data/processed/interactions_40.csv (Thésaurus) [BETA-BLOQUANTS DANS L'INSUFFISANCE CARDIAQUE / DIHYDROPYRIDINES]]",
     "details": {
       "dci_a": "bisoprolol",
       "dci_b": "amlodipine",
       "trouvee": true,
-      "niveau": "À prendre en compte"
+      "niveau": "À prendre en compte",
+      "code_interaction": "trouve",
+      "relations": [
+        "MARQUE_DE_DCI",
+        "INTERAGIT_AVEC"
+      ],
+      "documents": [],
+      "sources": [
+        "graphe.json (E01001)",
+        "graphe.json (E00879)",
+        "data/processed/interactions_40.csv (Thésaurus) [BETA-BLOQUANTS DANS L'INSUFFISANCE CARDIAQUE / DIHYDROPYRIDINES]"
+      ],
+      "doc_ids": [],
+      "avertissements": []
     }
   },
   {
@@ -44,37 +72,153 @@
         "action": "Extraction DCI et forme",
         "depart": "CLOFENAL",
         "relation": "MARQUE_DE_DCI",
-        "arrivee": "diclofénac (SOLUTION INJECTABLE IM 25MG/ML (75MG/3ML))"
+        "arrivee": "diclofénac (SOLUTION INJECTABLE IM 25MG/ML (75MG/3ML))",
+        "sources": [
+          "graphe.json (E00232)"
+        ],
+        "doc_ids": [],
+        "avertissements": []
       },
       {
         "numero": 2,
         "action": "Recherche équivalents actifs",
         "depart": "diclofénac",
         "relation": "EQUIVALENT_DE",
-        "arrivee": "2 spécialité(s) active(s)"
+        "arrivee": "2 spécialité(s) active(s)",
+        "sources": [
+          "graphe.json (E00234)",
+          "graphe.json (E00236)"
+        ],
+        "doc_ids": [],
+        "avertissements": [
+          "Équivalent « DICLOFENAC VIATRIS » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « FLECTOR 1 POUR CENT » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC TEVA SANTE CONSEIL » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC ZENTIVA » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC EG LABO CONSEIL » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC REF » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « VOLTARENACTIGO 1 POUR CENT » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « VOLTARENE L.P. » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « FLECTOR » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « FLECTOREFFIGEL » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « VOLTARENACTIGO 2 % INTENSE » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC EG » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC ZYDUS » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « VOLTARENOPHTA » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC BIOGARAN LP » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC VIATRIS SANTE » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC CRISTERS » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC BIOGARAN » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « VOLTARENPLAST » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC URGO » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC TEVA » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC TEVA CONSEIL » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC ARROW » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC BGR » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC SANDOZ » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC TEVA CLASSICS » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « VOLTARENSPE » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC VIATRIS LP » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « FLECTORTISSUGELEP » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC BGR CONSEIL » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC SANDOZ CONSEIL » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « ANTALCALM » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « VOLTARENACTIGO » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC CHEMINEAU » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « ENTALGINE » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « SOLARAZE » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC ARROW CONSEIL » exclu (statut nomenclature : « non précisé »)",
+          "Équivalent « DICLOFENAC SODIUM SOLUTION [APOTEX CORP.] » exclu (statut nomenclature : « non précisé »)"
+        ]
       },
       {
         "numero": 3,
         "action": "Classe du traitement associé",
         "depart": "spironolactone",
         "relation": "APPARTIENT_A_CLASSE",
-        "arrivee": "Antihypertenseurs"
+        "arrivee": "Antihypertenseurs",
+        "sources": [
+          "graphe.json (E00077)"
+        ],
+        "doc_ids": [],
+        "avertissements": []
       },
       {
         "numero": 4,
         "action": "Contrôle croisé",
         "depart": "diclofénac + spironolactone",
         "relation": "CONTROLE_INTERACTION",
-        "arrivee": "Précaution d'emploi"
+        "arrivee": "Précaution d'emploi",
+        "sources": [
+          "data/processed/interactions_40.csv (Thésaurus) [ANTI-INFLAMMATOIRES NON STEROIDIENS / DIURETIQUES]"
+        ],
+        "doc_ids": [],
+        "avertissements": []
       }
     ],
-    "reponse_finale": "Équivalents actifs : DICLOTHERA, VOLTAFENE. Statut avec spironolactone : Précaution d'emploi.",
+    "reponse_finale": "Équivalents actifs : DICLOTHERA, VOLTAFENE. Statut avec spironolactone : Précaution d'emploi. [Sources : graphe.json (E00232), graphe.json (E00234), graphe.json (E00236), graphe.json (E00077), data/processed/interactions_40.csv (Thésaurus) [ANTI-INFLAMMATOIRES NON STEROIDIENS / DIURETIQUES] | Versions/Conflits : Équivalent « DICLOFENAC VIATRIS » exclu (statut nomenclature : « non précisé ») ; Équivalent « FLECTOR 1 POUR CENT » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC TEVA SANTE CONSEIL » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC ZENTIVA » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC EG LABO CONSEIL » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC REF » exclu (statut nomenclature : « non précisé ») ; Équivalent « VOLTARENACTIGO 1 POUR CENT » exclu (statut nomenclature : « non précisé ») ; Équivalent « VOLTARENE L.P. » exclu (statut nomenclature : « non précisé ») ; Équivalent « FLECTOR » exclu (statut nomenclature : « non précisé ») ; Équivalent « FLECTOREFFIGEL » exclu (statut nomenclature : « non précisé ») ; Équivalent « VOLTARENACTIGO 2 % INTENSE » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC EG » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC ZYDUS » exclu (statut nomenclature : « non précisé ») ; Équivalent « VOLTARENOPHTA » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC BIOGARAN LP » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC VIATRIS SANTE » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC CRISTERS » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC BIOGARAN » exclu (statut nomenclature : « non précisé ») ; Équivalent « VOLTARENPLAST » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC URGO » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC TEVA » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC TEVA CONSEIL » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC ARROW » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC BGR » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC SANDOZ » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC TEVA CLASSICS » exclu (statut nomenclature : « non précisé ») ; Équivalent « VOLTARENSPE » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC VIATRIS LP » exclu (statut nomenclature : « non précisé ») ; Équivalent « FLECTORTISSUGELEP » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC BGR CONSEIL » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC SANDOZ CONSEIL » exclu (statut nomenclature : « non précisé ») ; Équivalent « ANTALCALM » exclu (statut nomenclature : « non précisé ») ; Équivalent « VOLTARENACTIGO » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC CHEMINEAU » exclu (statut nomenclature : « non précisé ») ; Équivalent « ENTALGINE » exclu (statut nomenclature : « non précisé ») ; Équivalent « SOLARAZE » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC ARROW CONSEIL » exclu (statut nomenclature : « non précisé ») ; Équivalent « DICLOFENAC SODIUM SOLUTION [APOTEX CORP.] » exclu (statut nomenclature : « non précisé »)]",
     "details": {
       "equivalents_actifs": [
         "DICLOTHERA",
         "VOLTAFENE"
       ],
-      "interaction": "Précaution d'emploi"
+      "interaction": "Précaution d'emploi",
+      "code_interaction": "trouve",
+      "relations": [
+        "MARQUE_DE_DCI",
+        "EQUIVALENT_DE",
+        "APPARTIENT_A_CLASSE",
+        "CONTROLE_INTERACTION"
+      ],
+      "documents": [],
+      "sources": [
+        "graphe.json (E00232)",
+        "graphe.json (E00234)",
+        "graphe.json (E00236)",
+        "graphe.json (E00077)",
+        "data/processed/interactions_40.csv (Thésaurus) [ANTI-INFLAMMATOIRES NON STEROIDIENS / DIURETIQUES]"
+      ],
+      "doc_ids": [],
+      "avertissements": [
+        "Équivalent « DICLOFENAC VIATRIS » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « FLECTOR 1 POUR CENT » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC TEVA SANTE CONSEIL » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC ZENTIVA » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC EG LABO CONSEIL » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC REF » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « VOLTARENACTIGO 1 POUR CENT » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « VOLTARENE L.P. » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « FLECTOR » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « FLECTOREFFIGEL » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « VOLTARENACTIGO 2 % INTENSE » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC EG » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC ZYDUS » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « VOLTARENOPHTA » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC BIOGARAN LP » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC VIATRIS SANTE » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC CRISTERS » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC BIOGARAN » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « VOLTARENPLAST » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC URGO » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC TEVA » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC TEVA CONSEIL » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC ARROW » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC BGR » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC SANDOZ » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC TEVA CLASSICS » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « VOLTARENSPE » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC VIATRIS LP » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « FLECTORTISSUGELEP » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC BGR CONSEIL » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC SANDOZ CONSEIL » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « ANTALCALM » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « VOLTARENACTIGO » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC CHEMINEAU » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « ENTALGINE » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « SOLARAZE » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC ARROW CONSEIL » exclu (statut nomenclature : « non précisé »)",
+        "Équivalent « DICLOFENAC SODIUM SOLUTION [APOTEX CORP.] » exclu (statut nomenclature : « non précisé »)"
+      ]
     }
   },
   {
@@ -87,31 +231,87 @@
         "action": "DCI du traitement actuel",
         "depart": "CLOFENAL",
         "relation": "MARQUE_DE_DCI",
-        "arrivee": "diclofénac"
+        "arrivee": "diclofénac",
+        "sources": [
+          "graphe.json (E00232)"
+        ],
+        "doc_ids": [],
+        "avertissements": []
       },
       {
         "numero": 2,
         "action": "Expansion de la classe",
         "depart": "Antihypertenseurs",
         "relation": "APPARTIENT_A_CLASSE (entrant)",
-        "arrivee": "14 DCI"
+        "arrivee": "14 DCI",
+        "sources": [
+          "graphe.json (E00053)",
+          "graphe.json (E00055)",
+          "graphe.json (E00057)",
+          "graphe.json (E00059)",
+          "graphe.json (E00061)",
+          "graphe.json (E00063)",
+          "graphe.json (E00065)",
+          "graphe.json (E00067)",
+          "graphe.json (E00069)",
+          "graphe.json (E00071)",
+          "graphe.json (E00073)",
+          "graphe.json (E00075)",
+          "graphe.json (E00077)",
+          "graphe.json (E00079)"
+        ],
+        "doc_ids": [],
+        "avertissements": []
       },
       {
         "numero": 3,
         "action": "Croisement systématique",
         "depart": "diclofénac x 14 DCI",
         "relation": "INTERAGIT_AVEC",
-        "arrivee": "3 alerte(s)"
+        "arrivee": "3 alerte(s)",
+        "sources": [
+          "data/processed/interactions_40.csv (Thésaurus)",
+          "data/processed/interactions_40.csv (Thésaurus) [ANTI-INFLAMMATOIRES NON STEROIDIENS / DIURETIQUES]"
+        ],
+        "doc_ids": [],
+        "avertissements": []
       }
     ],
-    "reponse_finale": "3 interaction(s) détectée(s) entre diclofénac et la classe Antihypertenseurs : hydrochlorothiazide (Précaution d'emploi), indapamide (Précaution d'emploi), spironolactone (Précaution d'emploi).",
+    "reponse_finale": "3 interaction(s) détectée(s) entre diclofénac et la classe Antihypertenseurs : hydrochlorothiazide (Précaution d'emploi), indapamide (Précaution d'emploi), spironolactone (Précaution d'emploi). [Sources : graphe.json (E00232), graphe.json (E00053), graphe.json (E00055), graphe.json (E00057), graphe.json (E00059), graphe.json (E00061), graphe.json (E00063), graphe.json (E00065), graphe.json (E00067), graphe.json (E00069), graphe.json (E00071), graphe.json (E00073), graphe.json (E00075), graphe.json (E00077), graphe.json (E00079), data/processed/interactions_40.csv (Thésaurus), data/processed/interactions_40.csv (Thésaurus) [ANTI-INFLAMMATOIRES NON STEROIDIENS / DIURETIQUES]]",
     "details": {
       "dci_patient": "diclofénac",
       "alertes": [
         "hydrochlorothiazide (Précaution d'emploi)",
         "indapamide (Précaution d'emploi)",
         "spironolactone (Précaution d'emploi)"
-      ]
+      ],
+      "relations": [
+        "MARQUE_DE_DCI",
+        "APPARTIENT_A_CLASSE (entrant)",
+        "INTERAGIT_AVEC"
+      ],
+      "documents": [],
+      "sources": [
+        "graphe.json (E00232)",
+        "graphe.json (E00053)",
+        "graphe.json (E00055)",
+        "graphe.json (E00057)",
+        "graphe.json (E00059)",
+        "graphe.json (E00061)",
+        "graphe.json (E00063)",
+        "graphe.json (E00065)",
+        "graphe.json (E00067)",
+        "graphe.json (E00069)",
+        "graphe.json (E00071)",
+        "graphe.json (E00073)",
+        "graphe.json (E00075)",
+        "graphe.json (E00077)",
+        "graphe.json (E00079)",
+        "data/processed/interactions_40.csv (Thésaurus)",
+        "data/processed/interactions_40.csv (Thésaurus) [ANTI-INFLAMMATOIRES NON STEROIDIENS / DIURETIQUES]"
+      ],
+      "doc_ids": [],
+      "avertissements": []
     }
   },
   {
@@ -124,34 +324,72 @@
         "action": "Extraction famille ATC",
         "depart": "ibuprofène",
         "relation": "A_CODE_ATC",
-        "arrivee": "M01AE01 (famille M01A)"
+        "arrivee": "M01AE01 (famille M01A)",
+        "sources": [
+          "graphe.json (E00004)"
+        ],
+        "doc_ids": [],
+        "avertissements": []
       },
       {
         "numero": 2,
         "action": "DCI de même famille ATC",
         "depart": "M01A",
         "relation": "MEME_FAMILLE_ATC",
-        "arrivee": "6 DCI candidates"
+        "arrivee": "6 DCI candidates",
+        "sources": [
+          "graphe.json (E00006)",
+          "graphe.json (E00008)",
+          "graphe.json (E00010)",
+          "graphe.json (E00014)",
+          "graphe.json (E00016)",
+          "graphe.json (E00018)"
+        ],
+        "doc_ids": [],
+        "avertissements": []
       },
       {
         "numero": 3,
         "action": "Filtrage des interactions",
         "depart": "Candidates vs hydrochlorothiazide",
         "relation": "FILTRE_INTERACTION",
-        "arrivee": "0 sûre(s) / 6 écartée(s)"
+        "arrivee": "0 sûre(s) / 6 écartée(s)",
+        "sources": [
+          "data/processed/interactions_40.csv (Thésaurus) [ANTI-INFLAMMATOIRES NON STEROIDIENS / DIURETIQUES]"
+        ],
+        "doc_ids": [],
+        "avertissements": []
       }
     ],
-    "reponse_finale": "Alternatives ATC (M01A) sans interaction répertoriée avec hydrochlorothiazide : aucune. Écartées : célécoxib (Précaution d'emploi), diclofénac (Précaution d'emploi), kétoprofène (Précaution d'emploi), méloxicam (Précaution d'emploi).",
+    "reponse_finale": "Alternatives ATC (M01A) sans interaction répertoriée avec hydrochlorothiazide : aucune. Écartées : diclofénac (Précaution d'emploi), kétoprofène (Précaution d'emploi), naproxène (Précaution d'emploi), méloxicam (Précaution d'emploi). [Sources : graphe.json (E00004), graphe.json (E00006), graphe.json (E00008), graphe.json (E00010), graphe.json (E00014), graphe.json (E00016), graphe.json (E00018), data/processed/interactions_40.csv (Thésaurus) [ANTI-INFLAMMATOIRES NON STEROIDIENS / DIURETIQUES]]",
     "details": {
       "alternatives_sures": [],
       "ecartees": [
-        "célécoxib (Précaution d'emploi)",
         "diclofénac (Précaution d'emploi)",
         "kétoprofène (Précaution d'emploi)",
-        "méloxicam (Précaution d'emploi)",
         "naproxène (Précaution d'emploi)",
-        "piroxicam (Précaution d'emploi)"
-      ]
+        "méloxicam (Précaution d'emploi)",
+        "piroxicam (Précaution d'emploi)",
+        "célécoxib (Précaution d'emploi)"
+      ],
+      "relations": [
+        "A_CODE_ATC",
+        "MEME_FAMILLE_ATC",
+        "FILTRE_INTERACTION"
+      ],
+      "documents": [],
+      "sources": [
+        "graphe.json (E00004)",
+        "graphe.json (E00006)",
+        "graphe.json (E00008)",
+        "graphe.json (E00010)",
+        "graphe.json (E00014)",
+        "graphe.json (E00016)",
+        "graphe.json (E00018)",
+        "data/processed/interactions_40.csv (Thésaurus) [ANTI-INFLAMMATOIRES NON STEROIDIENS / DIURETIQUES]"
+      ],
+      "doc_ids": [],
+      "avertissements": []
     }
   }
 ]

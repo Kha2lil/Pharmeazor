@@ -12,6 +12,7 @@ import {
   CheckCircle2,
   Info,
   Pill,
+  AlertTriangle,
 } from "lucide-react";
 import { runSearch } from "../api/client";
 
@@ -24,6 +25,11 @@ const SAMPLE_QUESTIONS = [
 
 function getItemId(item, idx) {
   return item?.chunk_id || item?.doc_id || item?.id || `extrait-${idx + 1}`;
+}
+
+function getBaseDocId(item) {
+  const raw = String(item?.doc_id || item?.chunk_id || item?.id || "").trim();
+  return raw.split(":")[0];
 }
 
 function getFullestText(item) {
@@ -49,6 +55,86 @@ function formatScore(val) {
   return typeof val === "number" ? val.toFixed(4) : val ?? "n/a";
 }
 
+function stripSectionHeader(text) {
+  if (!text) return "";
+  return text
+    .replace(
+      /^(?:\*{0,2}\([a-d]\)\s*(?:Réponse\s+courte|Explication\s+(?:détaillée|simple)|Sources(?:\s+citées)?|Niveau\s+de\s+confiance(?:\s+et\s+limites)?)\*{0,2}\s*[:\-–]?\s*)+/i,
+      ""
+    )
+    .replace(
+      /^(?:Réponse\s+courte|Explication\s+(?:détaillée|simple)|Sources(?:\s+citées)?|Niveau\s+de\s+confiance(?:\s+et\s+limites)?)\s*[:\-–]\s*/i,
+      ""
+    )
+    .trim();
+}
+
+function parseValidatedSections(text) {
+  if (!text || typeof text !== "string") return null;
+  const trimmed = text.trim();
+  if (!trimmed) return null;
+
+  // Repérer les marqueurs principaux de premier niveau (a), (b), (c), (d)
+  const regexA = /(?:^|\n)\s*\(a\)\s*Réponse\s+courte\s*[:\-–]?/i;
+  const regexB = /(?:^|\n)\s*\(b\)\s*Explication\s+détaillée\s*[:\-–]?/i;
+  const regexC = /(?:^|\n)\s*\(c\)\s*Sources\s*[:\-–]?/i;
+  const regexD = /(?:^|\n)\s*\(d\)\s*Niveau\s+de\s+confiance\s+et\s+limites\s*[:\-–]?/i;
+
+  const mA = trimmed.match(regexA);
+  const mB = trimmed.match(regexB);
+  const mC = trimmed.match(regexC);
+  const mD = trimmed.match(regexD);
+
+  if (mA && mB) {
+    const startA = mA.index + mA[0].length;
+    const endA = mB.index;
+
+    const startB = mB.index + mB[0].length;
+    const endB = mC ? mC.index : mD ? mD.index : trimmed.length;
+
+    const startC = mC ? mC.index + mC[0].length : -1;
+    const endC = mC ? (mD ? mD.index : trimmed.length) : -1;
+
+    const startD = mD ? mD.index + mD[0].length : -1;
+
+    let rawA = trimmed.slice(startA, endA).trim();
+    let rawB = trimmed.slice(startB, endB).trim();
+    const rawC = startC !== -1 ? trimmed.slice(startC, endC).trim() : "";
+    const rawD = startD !== -1 ? trimmed.slice(startD).trim() : "";
+
+    // Si le bloc B contient une sous-structure LLM **(a) Réponse courte** ... **(b) Explication simple** ...
+    const innerAMatch = rawB.match(
+      /\*{0,2}\(a\)\s*Réponse\s+courte\*{0,2}\s*[:\-–]?\s*([\s\S]*?)(?=\n\s*\*{0,2}\(b\)|$)/i
+    );
+    const innerBMatch = rawB.match(
+      /\*{0,2}\(b\)\s*Explication\s+simple\*{0,2}\s*[:\-–]?\s*([\s\S]*?)(?=\n\s*\*{0,2}\(c\)|$)/i
+    );
+
+    if (innerAMatch && (!rawA || /^\*{0,2}\(a\)/i.test(rawA))) {
+      rawA = innerAMatch[1].trim();
+    }
+    if (innerBMatch) {
+      rawB = innerBMatch[1].trim();
+    }
+
+    return {
+      a: stripSectionHeader(rawA),
+      b: stripSectionHeader(rawB),
+      c: stripSectionHeader(rawC),
+      d: stripSectionHeader(rawD),
+      raw: trimmed,
+    };
+  }
+
+  return {
+    a: stripSectionHeader(trimmed),
+    b: "",
+    c: "",
+    d: "",
+    raw: trimmed,
+  };
+}
+
 function buildShortAnswer(results) {
   if (!results.length) return { summary: "", refs: [] };
   const top = results[0];
@@ -66,7 +152,14 @@ function buildShortAnswer(results) {
   return { summary, refs };
 }
 
-function computeConfidence(results) {
+function computeConfidence(results, hasValidatedAnswer) {
+  if (!results.length && hasValidatedAnswer) {
+    return {
+      level: "Vérifiée (Règles)",
+      badgeClass: "border-emerald-200 bg-emerald-50 text-emerald-900",
+      note: "Réponse issue directement des référentiels réglementaires (nomenclature / interactions).",
+    };
+  }
   if (!results.length) {
     return {
       level: "Faible",
@@ -121,6 +214,10 @@ export default function SearchPanel() {
   const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [safetyNotice, setSafetyNotice] = useState(null);
+  const [validatedAnswer, setValidatedAnswer] = useState("");
+  const [citedSources, setCitedSources] = useState([]);
+  const [warnings, setWarnings] = useState([]);
   const [activeSource, setActiveSource] = useState(null);
   const [copiedId, setCopiedId] = useState("");
 
@@ -134,6 +231,11 @@ export default function SearchPanel() {
     setLoading(true);
     setError("");
     setActiveSource(null);
+    setSafetyNotice(null);
+    setValidatedAnswer("");
+    setCitedSources([]);
+    setWarnings([]);
+
     try {
       const autoK = computeAutoK(trimmed);
       const payload = await runSearch({
@@ -142,8 +244,24 @@ export default function SearchPanel() {
         profil: "sel",
         k: autoK,
       });
+
+      if (payload.statut && payload.statut !== "ok") {
+        setResults([]);
+        setMeta(null);
+        setSafetyNotice({
+          statut: payload.statut,
+          message:
+            payload.message_securite ||
+            "Requête bloquée par les règles de sécurité pharmaceutique.",
+        });
+        return;
+      }
+
       const nextResults = Array.isArray(payload.results) ? payload.results : [];
       setResults(nextResults);
+      setValidatedAnswer(payload.reponse_regles || "");
+      setCitedSources(Array.isArray(payload.sources) ? payload.sources : []);
+      setWarnings(Array.isArray(payload.avertissements) ? payload.avertissements : []);
       setMeta({
         mode: payload.mode,
         profil: payload.profil,
@@ -180,6 +298,63 @@ export default function SearchPanel() {
     });
   }
 
+  function openCitationById(rawToken) {
+    const cleanId = rawToken.replace(/^\[|\]$/g, "").trim();
+    const baseCleanId = cleanId.split(":")[0];
+
+    const matchIdx = results.findIndex((item, idx) => {
+      const itemFullId = getItemId(item, idx);
+      const itemBaseId = getBaseDocId(item);
+      return (
+        itemFullId === cleanId ||
+        itemBaseId === baseCleanId ||
+        itemFullId.startsWith(baseCleanId)
+      );
+    });
+
+    if (matchIdx !== -1) {
+      openSourceReader(results[matchIdx], matchIdx);
+    } else {
+      setActiveSource({
+        id: cleanId,
+        rank: 1,
+        source: "Référentiel cité",
+        autorite: "",
+        medicament: "",
+        titre: `Source citée [${cleanId}]`,
+        rubrique: "",
+        url: "",
+        date_collecte: "",
+        score: "n/a",
+        fullText: `Référence documentaire [${cleanId}] citée dans la réponse vérifiée. Consultez la liste des extraits en section C pour accéder au document complet.`,
+      });
+    }
+  }
+
+  function renderTextWithCitations(text, keyPrefix = "cit") {
+    if (!text) return null;
+    // Détecter les citations de type [c723e3a63954] ou [c723e3a63954:posologie:009] (avec espaces éventuels)
+    const parts = text.split(/(\[\s*[a-f0-9]{8,16}(?::[a-z0-9_:-]+)?\s*\])/gi);
+
+    return parts.map((part, idx) => {
+      if (/^\[\s*[a-f0-9]{8,16}(?::[a-z0-9_:-]+)?\s*\]$/i.test(part)) {
+        const normalized = `[${part.replace(/^\[|\]$/g, "").trim()}]`;
+        return (
+          <button
+            key={`${keyPrefix}-${idx}`}
+            type="button"
+            onClick={() => openCitationById(normalized)}
+            title={`Ouvrir la source ${normalized}`}
+            className="mx-0.5 inline-flex items-center rounded bg-teal-100 px-1.5 py-0.5 font-mono text-xs font-semibold text-teal-900 underline decoration-teal-600/60 transition-colors hover:bg-teal-200 hover:text-teal-950"
+          >
+            {normalized}
+          </button>
+        );
+      }
+      return <span key={`${keyPrefix}-${idx}`}>{part}</span>;
+    });
+  }
+
   async function handleCopyText(id, text) {
     try {
       await navigator.clipboard.writeText(text);
@@ -192,8 +367,10 @@ export default function SearchPanel() {
     }
   }
 
+  const parsedSections = parseValidatedSections(validatedAnswer);
   const shortAnswer = buildShortAnswer(results);
-  const confidence = computeConfidence(results);
+  const confidence = computeConfidence(results, Boolean(validatedAnswer));
+  const hasDisplayableContent = results.length > 0 || Boolean(validatedAnswer);
 
   return (
     <section
@@ -278,7 +455,41 @@ export default function SearchPanel() {
         </div>
       )}
 
-      {results.length > 0 && (
+      {safetyNotice && (
+        <div
+          role="status"
+          className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+        >
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
+          <div>
+            <p className="font-semibold">
+              Abstention de sécurité ({safetyNotice.statut})
+            </p>
+            <p className="mt-1 whitespace-pre-line text-sm text-amber-900">
+              {safetyNotice.message}
+            </p>
+          </div>
+        </div>
+      )}
+
+      {warnings.length > 0 && (
+        <div
+          role="note"
+          className="mt-4 flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" aria-hidden="true" />
+          <div className="space-y-1">
+            <p className="font-semibold">Précautions et avertissements réglementaires</p>
+            <ul className="list-disc space-y-0.5 pl-4 text-amber-900">
+              {warnings.map((w, idx) => (
+                <li key={`warn-${idx}`}>{w}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      )}
+
+      {hasDisplayableContent && (
         <div className="mt-6 space-y-4">
           {/* A — Réponse simple */}
           <div className="rounded-xl border border-[var(--border-subtle)] border-l-4 border-l-teal-600 bg-teal-50/40 p-4 shadow-sm">
@@ -290,19 +501,25 @@ export default function SearchPanel() {
                 Réponse simple
               </h3>
             </div>
-            <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-primary)]">
-              {shortAnswer.summary}{" "}
-              {shortAnswer.refs.map((ref) => (
-                <button
-                  key={`ref-a-${ref.id}-${ref.idx}`}
-                  type="button"
-                  onClick={() => openSourceReader(ref.item, ref.idx)}
-                  className="ml-1 inline-flex items-center rounded bg-teal-100 px-1.5 py-0.5 font-mono text-xs font-semibold text-teal-900 hover:bg-teal-200"
-                >
-                  [{ref.id}]
-                </button>
-              ))}
-            </p>
+            {parsedSections?.a ? (
+              <div className="mt-2.5 whitespace-pre-line text-sm leading-relaxed text-[var(--text-primary)]">
+                {renderTextWithCitations(parsedSections.a, "sec-a")}
+              </div>
+            ) : (
+              <p className="mt-2.5 text-sm leading-relaxed text-[var(--text-primary)]">
+                {shortAnswer.summary}{" "}
+                {shortAnswer.refs.map((ref) => (
+                  <button
+                    key={`ref-a-${ref.id}-${ref.idx}`}
+                    type="button"
+                    onClick={() => openSourceReader(ref.item, ref.idx)}
+                    className="ml-1 inline-flex items-center rounded bg-teal-100 px-1.5 py-0.5 font-mono text-xs font-semibold text-teal-900 underline decoration-teal-600/60 hover:bg-teal-200"
+                  >
+                    [{ref.id}]
+                  </button>
+                ))}
+              </p>
+            )}
           </div>
 
           {/* B — Réponse détaillée */}
@@ -315,47 +532,60 @@ export default function SearchPanel() {
                 Réponse détaillée
               </h3>
             </div>
-            <ul className="mt-3 space-y-2.5">
-              {results.map((item, idx) => {
-                const id = getItemId(item, idx);
-                const fullText = getFullestText(item);
-                return (
-                  <li
-                    key={`detail-${id}-${idx}`}
-                    className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
-                  >
-                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-[var(--accent-secondary)]">
-                          [{id}]
-                        </span>
-                        {item.medicament && (
-                          <span className="inline-flex items-center gap-1 rounded bg-[var(--bg-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--text-primary)]">
-                            <Pill className="h-3 w-3 text-[var(--accent-primary)]" aria-hidden="true" />
-                            <span>{item.medicament}</span>
-                          </span>
-                        )}
-                        {item.rubrique && (
-                          <span className="text-xs text-[var(--text-secondary)]">
-                            {item.rubrique}
-                          </span>
-                        )}
+
+            {parsedSections?.b && (
+              <div className="mt-2.5 whitespace-pre-line rounded-lg border border-sky-200 bg-[var(--bg-surface)] p-3 text-sm leading-relaxed text-[var(--text-primary)]">
+                {renderTextWithCitations(parsedSections.b, "sec-b")}
+              </div>
+            )}
+
+            {results.length > 0 && (
+              <ul className="mt-3 space-y-2.5">
+                {results.map((item, idx) => {
+                  const id = getItemId(item, idx);
+                  const fullText = getFullestText(item);
+                  return (
+                    <li
+                      key={`detail-${id}-${idx}`}
+                      className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3"
+                    >
+                      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openSourceReader(item, idx)}
+                            className="font-mono text-xs font-semibold text-[var(--accent-secondary)] underline hover:opacity-80"
+                          >
+                            [{id}]
+                          </button>
+                          {item.medicament && (
+                            <span className="inline-flex items-center gap-1 rounded bg-[var(--bg-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--text-primary)]">
+                              <Pill className="h-3 w-3 text-[var(--accent-primary)]" aria-hidden="true" />
+                              <span>{item.medicament}</span>
+                            </span>
+                          )}
+                          {item.rubrique && (
+                            <span className="text-xs text-[var(--text-secondary)]">
+                              {item.rubrique}
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => openSourceReader(item, idx)}
+                          className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
+                        >
+                          Lire le passage
+                        </button>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => openSourceReader(item, idx)}
-                        className="text-xs font-medium text-[var(--accent-primary)] hover:underline"
-                      >
-                        Lire le passage
-                      </button>
-                    </div>
-                    <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--text-primary)]">
-                      {fullText}
-                    </p>
-                  </li>
-                );
-              })}
-            </ul>
+                      <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--text-primary)]">
+                        {fullText}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
 
           {/* C — Source cliquable pour lire */}
@@ -371,58 +601,88 @@ export default function SearchPanel() {
             <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
               Ouvrez directement le document officiel (PDF ANPP / page BDPM) ou lisez l'extrait complet.
             </p>
-            <ul className="mt-3 space-y-2.5">
-              {results.map((item, idx) => {
-                const id = getItemId(item, idx);
-                const sourceLabel = item.source || "non précisée";
-                const titleOrRubrique = item.titre || item.rubrique || "";
-                return (
-                  <li
-                    key={`source-${id}-${idx}`}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-indigo-200 bg-[var(--bg-surface)] p-3"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="rounded bg-indigo-700 px-2 py-0.5 font-mono font-semibold text-white">
-                          {sourceLabel}
-                        </span>
-                        {item.medicament && (
-                          <span className="font-semibold text-[var(--text-primary)]">
-                            {item.medicament}
-                          </span>
-                        )}
-                        <span className="font-mono text-[var(--text-secondary)]">[{id}]</span>
-                      </div>
-                      {titleOrRubrique && (
-                        <p className="text-xs text-[var(--text-secondary)]">{titleOrRubrique}</p>
-                      )}
-                    </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => openSourceReader(item, idx)}
-                        className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
-                      >
-                        <BookOpen className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
-                        <span>Lire l'extrait</span>
-                      </button>
-                      {item.url && (
-                        <a
-                          href={item.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--accent-secondary)] px-3 py-1.5 text-xs font-medium text-white hover:opacity-95"
+            {parsedSections?.c && (
+              <div className="mt-2.5 whitespace-pre-line rounded-lg border border-indigo-200 bg-[var(--bg-surface)] p-3 text-sm leading-relaxed text-[var(--text-primary)]">
+                {renderTextWithCitations(parsedSections.c, "sec-c")}
+              </div>
+            )}
+
+            {results.length > 0 ? (
+              <ul className="mt-3 space-y-2.5">
+                {results.map((item, idx) => {
+                  const id = getItemId(item, idx);
+                  const sourceLabel = item.source || "non précisée";
+                  const titleOrRubrique = item.titre || item.rubrique || "";
+                  return (
+                    <li
+                      key={`source-${id}-${idx}`}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-indigo-200 bg-[var(--bg-surface)] p-3"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2 text-xs">
+                          <span className="rounded bg-indigo-700 px-2 py-0.5 font-mono font-semibold text-white">
+                            {sourceLabel}
+                          </span>
+                          {item.medicament && (
+                            <span className="font-semibold text-[var(--text-primary)]">
+                              {item.medicament}
+                            </span>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => openSourceReader(item, idx)}
+                            className="font-mono text-indigo-800 underline hover:text-indigo-950"
+                          >
+                            [{id}]
+                          </button>
+                        </div>
+                        {titleOrRubrique && (
+                          <p className="text-xs text-[var(--text-secondary)]">{titleOrRubrique}</p>
+                        )}
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => openSourceReader(item, idx)}
+                          className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--bg-subtle)]"
                         >
-                          <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Ouvrir la source ({sourceLabel})</span>
-                        </a>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+                          <BookOpen className="h-3.5 w-3.5 text-indigo-700" aria-hidden="true" />
+                          <span>Lire l'extrait</span>
+                        </button>
+                        {item.url && (
+                          <a
+                            href={item.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[var(--accent-secondary)] px-3 py-1.5 text-xs font-medium text-white hover:opacity-95"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Ouvrir la source ({sourceLabel})</span>
+                          </a>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              citedSources.length > 0 && (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {citedSources.map((src, idx) => (
+                    <button
+                      key={`cited-${src}-${idx}`}
+                      type="button"
+                      onClick={() => openCitationById(`[${src}]`)}
+                      className="rounded-md border border-indigo-200 bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-xs font-semibold text-indigo-900 underline hover:bg-indigo-100"
+                    >
+                      [{src}]
+                    </button>
+                  ))}
+                </div>
+              )
+            )}
           </div>
 
           {/* D — Confiance & preuves */}
@@ -445,34 +705,46 @@ export default function SearchPanel() {
               </span>
             </div>
 
-            <p className="mt-2.5 text-sm text-[var(--text-primary)]">{confidence.note}</p>
+            {parsedSections?.d ? (
+              <div className="mt-2.5 whitespace-pre-line text-sm text-[var(--text-primary)]">
+                {renderTextWithCitations(parsedSections.d, "sec-d")}
+              </div>
+            ) : (
+              <p className="mt-2.5 text-sm text-[var(--text-primary)]">{confidence.note}</p>
+            )}
 
-            <div className="mt-3 space-y-2">
-              {results.map((item, idx) => {
-                const id = getItemId(item, idx);
-                return (
-                  <div
-                    key={`proof-${id}-${idx}`}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
-                  >
-                    <span className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--text-primary)]">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
-                      <span>[{id}]</span>
-                    </span>
-                    <div className="flex flex-wrap items-center gap-3 font-mono text-[var(--text-secondary)]">
-                      <span>score : {formatScore(item.score)}</span>
-                      {item.score_bm25 !== undefined && (
-                        <span>bm25 : {formatScore(item.score_bm25)}</span>
-                      )}
-                      {item.score_semantique !== undefined && (
-                        <span>sémantique : {formatScore(item.score_semantique)}</span>
-                      )}
-                      {item.date_collecte && <span>date : {item.date_collecte}</span>}
+            {results.length > 0 && (
+              <div className="mt-3 space-y-2">
+                {results.map((item, idx) => {
+                  const id = getItemId(item, idx);
+                  return (
+                    <div
+                      key={`proof-${id}-${idx}`}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => openSourceReader(item, idx)}
+                        className="inline-flex items-center gap-1.5 font-mono font-semibold text-[var(--text-primary)] underline hover:text-emerald-800"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" aria-hidden="true" />
+                        <span>[{id}]</span>
+                      </button>
+                      <div className="flex flex-wrap items-center gap-3 font-mono text-[var(--text-secondary)]">
+                        <span>score : {formatScore(item.score)}</span>
+                        {item.score_bm25 !== undefined && (
+                          <span>bm25 : {formatScore(item.score_bm25)}</span>
+                        )}
+                        {item.score_semantique !== undefined && (
+                          <span>sémantique : {formatScore(item.score_semantique)}</span>
+                        )}
+                        {item.date_collecte && <span>date : {item.date_collecte}</span>}
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
               <span className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1">

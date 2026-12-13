@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import csv
+from functools import lru_cache
 import json
 from pathlib import Path
 from typing import Any, Literal
@@ -9,20 +10,26 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from src.regles import orchestrateur, rag_pipeline
 from src.retrieval import bm25, hybrid, index
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 EVAL_DIR = PROJECT_ROOT / "data" / "evaluation"
 
-app = FastAPI(title="Pharmeazor API", version="0.1.0")
+app = FastAPI(title="Pharmeazor API", version="0.2.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@lru_cache(maxsize=1)
+def _get_donnees():
+    return orchestrateur.Donnees.charger(racine=PROJECT_ROOT)
 
 
 class SearchRequest(BaseModel):
@@ -30,6 +37,8 @@ class SearchRequest(BaseModel):
     mode: Literal["bm25", "semantic", "hybrid"] = "hybrid"
     profil: str = "sel"
     k: int = Field(default=5, ge=1, le=20)
+    produit: str | None = None
+    autre_produit: str | None = None
 
 
 @app.get("/health")
@@ -48,21 +57,74 @@ def search(req: SearchRequest) -> dict[str, Any]:
         "semantic": index.retrieve,
         "hybrid": hybrid.retrieve,
     }
-    fn = retriever_map[req.mode]
+    retriever_fn = retriever_map[req.mode]
+
     try:
-        results = fn(req.question, k=req.k, profil=req.profil)
+        donnees = _get_donnees()
+        rep = rag_pipeline.repondre_question(
+            req.question,
+            donnees,
+            produit=req.produit or None,
+            autre_produit=req.autre_produit or None,
+            retriever=retriever_fn,
+            profil=req.profil,
+            k=max(req.k, 10),
+        )
     except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail=f"Missing index/chunk file: {exc}") from exc
+        raise HTTPException(status_code=404, detail=f"Fichier de données manquant : {exc}") from exc
     except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Retrieval error: {exc}") from exc
+        raise HTTPException(status_code=500, detail=f"Erreur lors du traitement : {exc}") from exc
+
+    # Si statut != "ok" (refus, inconnu, clarification, insuffisant, bloque) -> abstention stricte
+    if rep.statut != "ok":
+        return {
+            "question": req.question,
+            "mode": req.mode,
+            "profil": req.profil,
+            "k": req.k,
+            "statut": rep.statut,
+            "message_securite": rep.texte,
+            "avertissements": list(rep.avertissements or ()),
+            "constats": [str(c) for c in (rep.constats or ())],
+            "count": 0,
+            "results": [],
+        }
+
+    # Récupérer les extraits documentaires associés aux sources validées
+    raw_chunks = retriever_fn(req.question, k=max(req.k, 15), profil=req.profil)
+    cites = {str(s).strip() for s in (rep.sources or ()) if s}
+    filtered_results = []
+    for c in raw_chunks:
+        doc_id = str(c.get("doc_id") or "").strip()
+        if not cites or doc_id in cites or any(doc_id in s or s in doc_id for s in cites):
+            meta = donnees.documents.get(doc_id, {}) if isinstance(donnees.documents, dict) else {}
+            if not isinstance(meta, dict):
+                meta = vars(meta) if hasattr(meta, "__dict__") else {}
+            enriched = {
+                **c,
+                "medicament": c.get("medicament") or meta.get("medicament", ""),
+                "source": c.get("source") or meta.get("source", ""),
+                "autorite": c.get("autorite") or meta.get("autorite", ""),
+                "date_collecte": c.get("date_collecte") or meta.get("date_collecte", ""),
+                "url": c.get("url") or meta.get("url", ""),
+            }
+            filtered_results.append(enriched)
+
+    if not filtered_results and raw_chunks:
+        filtered_results = raw_chunks
 
     return {
         "question": req.question,
         "mode": req.mode,
         "profil": req.profil,
         "k": req.k,
-        "count": len(results),
-        "results": results,
+        "statut": rep.statut,
+        "reponse_regles": rep.texte,
+        "sources": list(rep.sources or ()),
+        "avertissements": list(rep.avertissements or ()),
+        "constats": [str(c) for c in (rep.constats or ())],
+        "count": len(filtered_results),
+        "results": filtered_results[: req.k],
     }
 
 
