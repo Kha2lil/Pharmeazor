@@ -107,6 +107,24 @@ def _question_demande_equivalents(question):
     return bool(re.search(r"\b(equivalent|equivalents|generique|generiques|remplacer|rupture|substituer|alternative)\b", q))
 
 
+def _reponse_sans_information(texte_llm: str) -> bool:
+    """Détecte si le LLM indique explicitement que les passages ne contiennent pas l'information demandée."""
+    t = cle(texte_llm.split("\n")[0])
+    motifs_absence = (
+        "ne contiennent aucune information",
+        "ne contient aucune information",
+        "aucune information sur",
+        "aucune mention",
+        "pas d'information",
+        "pas d information",
+        "ne permettent pas de conclure",
+        "ne permet pas de conclure",
+        "non mentionne dans les passages",
+        "ne figure pas dans les passages",
+    )
+    return any(motif in t for motif in motifs_absence)
+
+
 def _generer_refus_contextuel(question, portee, llm):
     """Génère un refus poli et adapté au contexte de la question via le LLM."""
     raison = getattr(portee, "raison", "") or ""
@@ -221,6 +239,17 @@ def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=N
         etat_inter = interactions.etat(ident.dci, ident2.dci, donnees.lignes)
         bloc_interaction = _texte_interaction(etat_inter, ident.dci, ident2.dci)
 
+        # Arrêt immédiat si la paire n'est pas couverte/listée dans le tableau officiel
+        # et qu'aucun passage RCP ne mentionne simultanément les deux DCI
+        if etat_inter.code != "trouve":
+            d1, d2 = cle(ident.dci), cle(ident2.dci)
+            mention_croisee = any(
+                d1 in cle(p.texte) and d2 in cle(p.texte)
+                for p in (passages or {}).values()
+            )
+            if not mention_croisee:
+                return Reponse("insuffisant", bloc_interaction, [], avertissements, 0, [])
+
     # Cas particulier : question purement sur les équivalents sans passage textuel nécessaire
     if bloc_equivalents and not passages and (_question_demande_equivalents(question) or nature == "equivalents"):
         texte_final = _formater_reponse_cdc(
@@ -247,7 +276,7 @@ def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=N
                 [],
             )
             return Reponse("ok", texte_final, constats, avertissements, 0, ["Nomenclature officielle / graphe Pharmeazor"])
-        return Reponse("insuffisant", m.PASSAGES_INSUFFISANTS, constats)
+        return Reponse("insuffisant", m.PASSAGES_INSUFFISANTS, constats, avertissements)
 
     # Limiter à 6 passages maximum pour ne jamais dépasser la limite de tokens Groq
     passages = dict(list(passages.items())[:6])
@@ -313,6 +342,11 @@ def repondre(question, passages, donnees, *, produit_saisi=None, autre_produit=N
     if bloque:
         return Reponse("bloque", m.ECHEC_VERIFICATION, constats, avertissements, appels,
                        _lignes_sources(list(passages.keys()), passages))
+
+    # Si le LLM conclut que l'information demandée est absente des sources, on s'arrête à un message court
+    if not bloc_interaction and not bloc_equivalents and _reponse_sans_information(texte_llm):
+        phrase_courte = texte_llm.strip().split("\n")[0]
+        return Reponse("insuffisant", phrase_courte, constats, avertissements, appels, [])
 
     cites = citations.citations(texte_llm)
     constats_prov = eq_mod.verifier_provenance_sources(cites, passages)

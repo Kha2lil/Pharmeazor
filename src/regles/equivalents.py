@@ -1,6 +1,7 @@
 """R12 — Équivalents enregistrés en Algérie (via graphe ou dictionnaire) et avertissement sources étrangères."""
 import csv
 from pathlib import Path
+import re
 
 from .resultat import AVERTISSEMENT, INFO, Constat
 from .texte import cle, dose_normalisee
@@ -13,6 +14,28 @@ SOURCES_NON_OFFICIELLES = {"pharmnet", "medalgerie", "dzair_pharma", "sites_pro"
 def _statut_enregistre_dz(statut: str) -> bool:
     s = cle(statut)
     return s in {"active", "algerie:oui"}
+
+
+def _est_specialite_dz_valide(marque: str, statut: str) -> bool:
+    """Filtre les entrées étrangères DailyMed/FDA (ex: 'ACETAMINOPHEN ... [LABORATORY]')
+    pour ne garder que les véritables spécialités algériennes."""
+    if not marque:
+        return False
+    # Les entrées issues de DailyMed contiennent souvent '[NOM_LABO]' ou le nom anglais 'ACETAMINOPHEN'
+    if "[" in marque or "]" in marque:
+        return False
+    m_up = marque.upper()
+    if m_up.startswith("ACETAMINOPHEN") or " TABLET" in m_up or " CAPSULE" in m_up:
+        return False
+    return _statut_enregistre_dz(statut)
+
+
+def _formater_item_equivalent(e: dict) -> str:
+    """Formate 'MARQUE (500MG COMPRIME)' sans jamais produire de parenthèses vides '( )'."""
+    details = " ".join(part.strip() for part in (e.get("dosage", ""), e.get("forme", "")) if part and part.strip())
+    if details:
+        return f"{e['marque']} ({details})"
+    return e["marque"]
 
 
 def trouver_equivalents(identite, dico, graphe_dir=None):
@@ -47,7 +70,7 @@ def trouver_equivalents(identite, dico, graphe_dir=None):
                 marque = r.get("nom", "").strip()
                 if not marque or cle(marque) == marque_cible:
                     continue
-                if not _statut_enregistre_dz(r.get("statut", "")):
+                if not _est_specialite_dz_valide(marque, r.get("statut", "")):
                     continue
                 forme_r = cle(r.get("forme", "")).split(" ")[0] if r.get("forme") else ""
                 dose_r = dose_normalisee(r.get("dosage", ""))
@@ -76,7 +99,7 @@ def trouver_equivalents(identite, dico, graphe_dir=None):
         marque = (r.get("marque") or r.get("alias") or "").strip()
         if not marque or cle(marque) == marque_cible:
             continue
-        if not _statut_enregistre_dz(r.get("statut", "")):
+        if not _est_specialite_dz_valide(marque, r.get("statut", "")):
             continue
         forme_r = cle(r.get("forme", "")).split(" ")[0] if r.get("forme") else ""
         dose_r = dose_normalisee(r.get("dosage", ""))
@@ -108,9 +131,7 @@ def formater_bloc_equivalents(identite, equivalents):
             f"Équivalents enregistrés en Algérie pour {identite.marque} ({identite.dci}) : "
             "aucun équivalent actif de même forme et même dosage n'a été trouvé dans la nomenclature consultée."
         )
-    liste = ", ".join(
-        f"{e['marque']} ({e['dosage']} {e['forme']})".strip() for e in equivalents[:10]
-    )
+    liste = ", ".join(_formater_item_equivalent(e) for e in equivalents[:12])
     return (
         f"Équivalents enregistrés en Algérie (DCI : {identite.dci}, statut actif) : {liste}. "
         f"Source : {equivalents[0]['source']}."

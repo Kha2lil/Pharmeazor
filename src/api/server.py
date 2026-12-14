@@ -90,28 +90,35 @@ def search(req: SearchRequest) -> dict[str, Any]:
             "results": [],
         }
 
-    # Récupérer les extraits documentaires associés aux sources validées
-    raw_chunks = retriever_fn(req.question, k=max(req.k, 15), profil=req.profil)
+    # Filtrage strict : n'afficher QUE les extraits réellement cités et validés dans la réponse
     cites = {str(s).strip() for s in (rep.sources or ()) if s}
-    filtered_results = []
-    for c in raw_chunks:
-        doc_id = str(c.get("doc_id") or "").strip()
-        if not cites or doc_id in cites or any(doc_id in s or s in doc_id for s in cites):
-            meta = donnees.documents.get(doc_id, {}) if isinstance(donnees.documents, dict) else {}
-            if not isinstance(meta, dict):
-                meta = vars(meta) if hasattr(meta, "__dict__") else {}
-            enriched = {
-                **c,
-                "medicament": c.get("medicament") or meta.get("medicament", ""),
-                "source": c.get("source") or meta.get("source", ""),
-                "autorite": c.get("autorite") or meta.get("autorite", ""),
-                "date_collecte": c.get("date_collecte") or meta.get("date_collecte", ""),
-                "url": c.get("url") or meta.get("url", ""),
-            }
-            filtered_results.append(enriched)
+    uniquement_nomenclature = (
+        bool(cites)
+        and all("nomenclature officielle" in s.lower() for s in cites)
+    )
 
-    if not filtered_results and raw_chunks:
-        filtered_results = raw_chunks
+    filtered_results = []
+    if cites and not uniquement_nomenclature:
+        raw_chunks = retriever_fn(req.question, k=max(req.k, 20), profil=req.profil)
+        vus_doc_ids = set()
+        for c in raw_chunks:
+            doc_id = str(c.get("doc_id") or "").strip()
+            if not doc_id or doc_id in vus_doc_ids:
+                continue
+            if doc_id in cites or any(f"[{doc_id}]" in s or doc_id in s for s in cites):
+                vus_doc_ids.add(doc_id)
+                meta = donnees.documents.get(doc_id, {}) if isinstance(donnees.documents, dict) else {}
+                if not isinstance(meta, dict):
+                    meta = vars(meta) if hasattr(meta, "__dict__") else {}
+                enriched = {
+                    **c,
+                    "medicament": c.get("medicament") or meta.get("medicament", ""),
+                    "source": c.get("source") or meta.get("source", ""),
+                    "autorite": c.get("autorite") or meta.get("autorite", ""),
+                    "date_collecte": c.get("date_collecte") or meta.get("date_collecte", ""),
+                    "url": c.get("url") or meta.get("url", ""),
+                }
+                filtered_results.append(enriched)
 
     return {
         "question": req.question,
