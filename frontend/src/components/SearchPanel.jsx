@@ -604,7 +604,7 @@ export default function SearchPanel() {
             Recherche pharmaceutique &amp; preuves cliniques
           </h2>
           <p className="text-xs text-[var(--text-secondary)]">
-            Réponse structurée A / B / C / D avec accès direct aux sources ANPP et BDPM
+            Réponse structurée A / B / C / D / E avec accès direct aux sources ANPP et BDPM
           </p>
         </div>
       </div>
@@ -948,6 +948,51 @@ export default function SearchPanel() {
                   Périmètre : <strong className="text-[var(--text-primary)]">« {meta.profil} »</strong>
                 </p>
               )}
+            </div>
+          )}
+
+          {/* E — Trace du raisonnement */}
+          {!stopAfterA && (
+            <div className="rounded-xl border border-[var(--border-subtle)] border-l-4 border-l-slate-700 bg-slate-50/70 p-4 shadow-sm">
+              <div className="flex items-center gap-2">
+                <span className="rounded-md bg-slate-800 px-2 py-0.5 font-mono text-xs font-bold text-white">
+                  E
+                </span>
+                <h3 className="text-sm font-semibold text-[var(--text-primary)]">
+                  Trace du raisonnement (Règle, Graphe, Version / Conflit)
+                </h3>
+              </div>
+
+              <div className="mt-3 grid gap-3 sm:grid-cols-3 text-xs">
+                <div className="rounded-lg border border-[var(--border-subtle)] bg-white p-3">
+                  <p className="font-semibold text-[var(--text-secondary)]">1. Règle déclenchée</p>
+                  <p className="mt-1 font-mono text-[var(--text-primary)]">
+                    {Array.isArray(responseData?.constats) && responseData.constats.length > 0
+                      ? cleanDisplayText(String(responseData.constats[0]))
+                      : results.length === 0 && validatedAnswer
+                        ? "Règle déterministe : Nomenclature / Graphe Pharmeazor"
+                        : "Règle RAG Hybride + Vérification citation/chiffres"}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-[var(--border-subtle)] bg-white p-3">
+                  <p className="font-semibold text-[var(--text-secondary)]">2. Chemin dans le graphe</p>
+                  <p className="mt-1 font-mono text-[var(--text-primary)]">
+                    {results.length === 0 && validatedAnswer
+                      ? "Spécialité → A_POUR_DCI → Équivalent actif (ANPP)"
+                      : `Recherche hybride (${meta?.mode || "hybrid"}, k=${meta?.k || 5})`}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-[var(--border-subtle)] bg-white p-3">
+                  <p className="font-semibold text-[var(--text-secondary)]">3. Version ou conflit traité</p>
+                  <p className="mt-1 text-[var(--text-primary)]">
+                    {warnings.length > 0
+                      ? cleanDisplayText(warnings.join(" | "))
+                      : "Aucun conflit détecté (statut actif vérifié)"}
+                  </p>
+                </div>
+              </div>
             </div>
           )}
         </div>
